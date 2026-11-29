@@ -4,13 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>PROTO/fish</title>
-    <meta name="description" content="A little tank of playful code: small, focused, open-source apps by Charles Poisson, like SlashFacts and Reachy × Sonos." />
+    <meta name="description" content="Charles Poisson’s projects: applied AI, robotics, product dev, tools and music videos." />
     <link rel="canonical" href="https://proto.fish/" />
     <meta property="og:url" content="https://proto.fish/" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary" />
     <meta property="og:title" content="PROTO/fish" />
-    <meta property="og:description" content="Small, focused, open-source apps." />
+    <meta property="og:description" content="Applied AI, robotics, product dev, tools and music videos." />
     <meta name="theme-color" content="#000000" />
     <meta property="og:image" content="https://proto.fish/icon-512.png" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -26,120 +26,95 @@
         src: url('fonts/archivo-latin.woff2') format('woff2');
       }
       /* Palette from the Reachy Mini Sonos Space: black, white, and two accents. */
-      :root { --ink: #fff; --paper: #000; --sage: #6ea37c; --terracotta: #c96a45; --dim: #8a8a8a; --rule: #4a4a4a; --faint: #3a3a3a; }
+      :root { --ink: #fff; --soft: #c9c9c9; --paper: #000; --sage: #6ea37c; --terracotta: #c96a45; --dim: #8a8a8a; --rule: #2a2a2a; --rule-strong: #4a4a4a; --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
       * { box-sizing: border-box; margin: 0; }
-      html { background: var(--paper); color: var(--ink); }
+      html { background: var(--paper); color: var(--ink); scroll-behavior: smooth; }
       body {
         font-family: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
-        min-height: 100vh;
-        display: flex;
-        flex-direction: column;
-        max-width: 960px;
-        margin: 0 auto;
-        padding: 24px 16px;
+        min-height: 100vh; display: flex; flex-direction: column;
+        max-width: 1040px; margin: 0 auto; padding: 32px 20px 24px;
         -webkit-font-smoothing: antialiased;
       }
       a { color: inherit; }
-      header {
-        border-bottom: 1px solid var(--rule);
-        padding-bottom: 12px;
-      }
-      .mark {
-        font-size: clamp(2rem, 9.5vw, 6.5rem);
-        font-weight: 900;
-        font-stretch: 112%;
-        letter-spacing: -0.03em;
-        line-height: 0.9;
-      }
-      .mark { display: flex; align-items: center; gap: 0.25em; }
+      :focus-visible { outline: 2px solid var(--terracotta); outline-offset: 3px; }
+      header { border-bottom: 1px solid var(--rule-strong); padding-bottom: 16px; }
+      .mark { font-size: clamp(2rem, 9.5vw, 6.5rem); font-weight: 900; font-stretch: 112%; letter-spacing: -0.03em; line-height: 0.9; display: flex; align-items: center; gap: 0.25em; }
       .mark .logo { height: 0.72em; width: auto; flex: none; }
-      main { margin-top: 48px; }
-      .gh { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
-      .gh svg { width: 20px; height: 20px; }
-      .gh:hover, .gh:focus-visible { text-decoration: underline; }
-      footer > span { margin-right: auto; }
-      .term {
-        font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-        font-size: 1.125rem;
-        font-weight: 700;
-        letter-spacing: 0;
-        text-transform: none;
-        margin-bottom: 24px;
-      }
-      .term .prompt { font-weight: 900; }
       .mark .slash { color: var(--sage); }
-      .term.next { position: relative; z-index: 1; margin: 24px 0 0; display: inline-block; background: var(--paper); padding-right: 8px; }
-      .term .cursor { animation: blink 1s steps(1) infinite; }
-      @keyframes blink { 50% { opacity: 0; } }
-      @media (prefers-reduced-motion: reduce) { .term .cursor { animation: none; } }
-      .lede {
-        font-size: clamp(1.25rem, 3.5vw, 1.75rem);
-        font-weight: 800;
-        line-height: 1.2;
-        margin: 32px 0 48px;
-        max-width: 32ch;
-      }
-      h2 {
-        font-size: 0.875rem;
-        font-weight: 900;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-        margin-bottom: 12px;
-      }
-      .project {
-        display: grid;
-        grid-template-columns: auto minmax(0, 1fr);
-        gap: 16px;
-        align-items: center;
-        border: 1px solid var(--rule);
-        padding: 14px 16px;
-        text-decoration: none;
-        background: var(--paper);
-      }
-      .project:hover, .project:focus-visible, .project:focus-within { border-color: var(--sage); }
-      .project:focus-visible, .project:has(.stretch:focus-visible) { outline: 2px solid var(--terracotta); outline-offset: 4px; }
-      .project { position: relative; }
-      .stretch { text-decoration: none; outline: none; }
-      .stretch::after { content: ''; position: absolute; inset: 0; }
-      .project p a, .project .play { position: relative; z-index: 1; }
-      .project img { width: 64px; height: 64px; display: block; filter: invert(1); }
-      .projects { display: grid; gap: 12px; }
-      /* Full-colour artwork on black: never inverted. */
-      .project img.raw { filter: none; }
-      .project .store-links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 12px; font-size: 0.75rem; }
-      .store-links a { position: relative; z-index: 1; text-decoration: none; }
-      .store-links a:hover { text-decoration: underline; }
-      .store-links a:focus-visible { outline: 2px solid var(--terracotta); outline-offset: 4px; }
-      .store-links span { color: var(--dim); }
-      .mono, .meta, .chips, .status, .play { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
-      .project .meta { margin-top: 0; font-size: 0.75rem; color: var(--dim); display: flex; flex-wrap: wrap; gap: 2px 12px; margin-bottom: 4px; }
-      .meta .id { color: var(--ink); font-weight: 700; }
-      .meta .st { color: var(--sage); font-weight: 900; }
-      .meta .st.exp { color: var(--terracotta); }
-      .meta .id.flick { color: var(--terracotta); }
-      .project .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
-      .chips span { font-size: 0.6875rem; font-weight: 700; padding: 2px 7px; border: 1px solid var(--faint); color: var(--dim); text-transform: uppercase; letter-spacing: 0.04em; }
-      .play {
-        margin-top: 10px; padding: 5px 11px; border: 0; cursor: pointer;
-        background: var(--sage); color: #000;
-        font-size: 0.8125rem; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase;
-      }
-      .play:hover, .play:focus-visible { background: var(--terracotta); }
-      .play:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-      .player { grid-column: 1 / -1; position: relative; aspect-ratio: 16 / 9; border: 1px solid var(--rule); background: #000; }
-      .project .player { z-index: 1; }
-      .player.short { aspect-ratio: 9 / 16; width: min(100%, 360px); justify-self: center; }
-      .player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-      .status { margin-top: 12px; font-size: 0.8125rem; color: var(--dim); display: flex; flex-wrap: wrap; gap: 4px 16px; }
+
+      .status { font-family: var(--mono); font-size: 0.8125rem; color: var(--dim); display: flex; flex-wrap: wrap; gap: 4px 16px; }
       .status .on::before { content: '●'; color: var(--sage); margin-right: 6px; animation: pulse 2s infinite; }
       @keyframes pulse { 50% { opacity: 0.3; } }
+      .toc { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 0.9375rem; font-weight: 600; }
+      .toc a { text-decoration: none; color: var(--dim); transition: color .15s; }
+      .toc a:hover { color: var(--ink); }
+      .toc b { color: var(--sage); font-weight: 700; margin-left: 6px; }
 
-      /* Glitches */
+      main { margin-top: 48px; }
+      section { scroll-margin-top: 24px; }
+      section + section { margin-top: 56px; }
+      .sec { font-size: 1.125rem; font-weight: 800; font-stretch: 112%; display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+      .sec::after { content: ''; flex: 1; border-top: 1px solid var(--rule); }
+      .term { font-family: var(--mono); font-size: 1rem; font-weight: 700; display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+      .term::after { content: ''; flex: 1; border-top: 1px solid var(--rule); }
+      .term .prompt { color: var(--sage); }
+      .term.next { position: relative; z-index: 1; margin: 40px 0 0; display: inline-flex; background: var(--paper); padding-right: 8px; }
+      .term.next::after { content: none; }
+      .term .cursor { animation: blink 1s steps(1) infinite; }
+      @keyframes blink { 50% { opacity: 0; } }
+
+      .projects { display: grid; gap: 16px; position: relative; z-index: 1; }
+      @media (min-width: 760px) {
+        .projects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        /* A card with an open video takes the whole row. */
+        .project.playing { grid-column: 1 / -1; }
+      }
+      .project {
+        position: relative; display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 0 20px;
+        padding: 20px; border: 1px solid var(--rule); border-radius: 16px; background: var(--paper);
+        transition: border-color .15s;
+      }
+      .project > div:not(.player) { display: flex; flex-direction: column; }
+      .player[hidden] { display: none; }
+      .project:hover, .project:focus-within { border-color: var(--sage); }
+      /* Icons sit in a rounded square tile, top left of the card. */
+      .project img { width: 56px; height: 56px; display: block; align-self: start; border-radius: 14px; object-fit: cover; }
+      /* Line icons are drawn black on white and inverted, tile and border included (#b5b5b5 becomes --rule-strong). */
+      .project img:not(.raw) { padding: 10px; background: #fff; border: 1px solid #b5b5b5; filter: invert(1); }
+      /* Full-colour artwork on black: never inverted. */
+      .project img.raw { border: 1px solid var(--rule-strong); }
+      .project .meta { font-family: var(--mono); font-size: 0.75rem; color: var(--dim); display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; }
+      .meta .st { color: var(--sage); }
+      .meta .st::before { content: '●'; margin-right: 6px; }
+      .meta .st.exp { color: var(--terracotta); }
+      .project h3 { font-size: clamp(1.25rem, 2.6vw, 1.5rem); font-weight: 800; font-stretch: 112%; letter-spacing: -0.01em; line-height: 1.1; margin-top: 8px; }
+      .project p { font-size: 0.9375rem; line-height: 1.45; color: var(--soft); margin-top: 8px; }
+      .project p a { text-underline-offset: 2px; }
+      .project .chips { font-family: var(--mono); font-size: 0.75rem; color: var(--dim); display: flex; flex-wrap: wrap; margin-top: 12px; }
+      .chips span + span::before { content: '/'; padding: 0 8px; color: var(--rule-strong); }
+      .project .links { margin-top: auto; padding-top: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; font-size: 0.875rem; font-weight: 700; color: var(--ink); }
+      .links a { text-decoration: none; border-bottom: 1px solid var(--rule-strong); transition: border-color .15s; }
+      .links a:hover { border-color: var(--sage); }
+      .stretch { text-decoration: none; outline: none; }
+      .stretch::after { content: ''; position: absolute; inset: 0; }
+      .project:has(.stretch:focus-visible) { outline: 2px solid var(--terracotta); outline-offset: 4px; }
+      .project p a, .links a, .play { position: relative; z-index: 1; }
+      .play {
+        font-family: var(--mono); padding: 6px 12px; border: 0; border-radius: 6px; cursor: pointer;
+        background: var(--sage); color: #000; font-size: 0.8125rem; font-weight: 700;
+        transition: background .15s;
+      }
+      .play:hover { background: var(--terracotta); }
+      .play:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+      .player { grid-column: 1 / -1; position: relative; z-index: 1; margin-top: 16px; aspect-ratio: 16 / 9; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; background: #000; }
+      .player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+      /* The logo glitches now and then. */
       .gl { position: relative; display: inline-block; }
       .gl::before, .gl::after { content: attr(data-text); position: absolute; inset: 0; pointer-events: none; opacity: 0; }
-      .gl::before { color: var(--sage); animation: tearA 4.2s infinite steps(1); }
-      .gl::after { color: var(--terracotta); animation: tearB 4.2s infinite steps(1); }
-      .mark .logo { animation: jolt 4.2s infinite steps(1); }
+      .gl::before { color: var(--sage); animation: tearA 9s infinite steps(1); }
+      .gl::after { color: var(--terracotta); animation: tearB 9s infinite steps(1); }
+      .mark .logo { animation: jolt 9s infinite steps(1); }
       @keyframes tearA {
         0%, 86%, 100% { opacity: 0; transform: none; clip-path: none; }
         87% { opacity: 1; transform: translate(-6px, 2px); clip-path: inset(10% 0 55% 0); }
@@ -155,26 +130,10 @@
         94% { opacity: 0; }
       }
       @keyframes jolt { 0%, 87%, 100% { transform: none; } 88% { transform: translate(4px, -3px) skewX(-8deg); } 90% { transform: translate(-4px, 2px); } 92% { transform: none; } }
-      body::after {
-        content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 4;
-        background: repeating-linear-gradient(transparent 0 2px, rgba(255,255,255,.022) 2px 3px);
-      }
-      .project:not(.playing):hover { animation: shake .25s steps(2) 2; }
-      @keyframes shake { 0% { transform: translate(2px, 0); } 50% { transform: translate(-2px, 1px); } 100% { transform: none; } }
       @media (prefers-reduced-motion: reduce) {
-        .gl::before, .gl::after, .mark .logo, .project:not(.playing):hover, .status .on::before { animation: none; }
+        html { scroll-behavior: auto; }
+        .gl::before, .gl::after, .mark .logo, .status .on::before, .term .cursor { animation: none; }
       }
-      .project h3 {
-        font-size: clamp(1.25rem, 4vw, 1.625rem);
-        font-weight: 900;
-        font-stretch: 108%;
-        line-height: 1;
-      }
-      .project p { font-weight: 600; font-size: 0.9375rem; margin-top: 6px; line-height: 1.35; }
-      .links { align-items: center; }
-      .links .play { margin-top: 0; }
-      .links { margin-top: 8px; font-size: 0.9375rem; font-weight: 800; display: flex; flex-wrap: wrap; gap: 8px 20px; }
-      .projects { position: relative; z-index: 1; }
       .tank {
         margin-top: -110px;
         z-index: 0;
@@ -199,17 +158,13 @@
       .tank .fish-t { color: var(--terracotta); }
       .tank .fish-s { color: var(--sage); }
       .tank .weed { top: auto; bottom: 16px; line-height: 1; }
-      footer {
-        padding-top: 16px;
-        font-weight: 700;
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        gap: 8px;
-      }
+      footer { padding-top: 16px; font-weight: 700; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+      footer > span { margin-right: auto; }
+      .gh { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
+      .gh svg { width: 20px; height: 20px; }
+      .gh:hover, .gh:focus-visible { text-decoration: underline; }
       @media (max-width: 480px) {
-        .project { grid-template-columns: minmax(0, 1fr); }
-        .project img { width: 48px; height: 48px; }
+        .project { grid-template-columns: minmax(0, 1fr); gap: 12px; }
       }
     </style>
   </head>
@@ -223,71 +178,129 @@
         <span class="gl" data-text="PROTO/fish">PROTO<span class="slash">/</span>fish</span>
       </h1>
     </header>
-    <p class="status"><span class="on">lab open</span><span>5 experiments</span><span>last update 2026-11-06</span></p>
+    <nav class="toc" aria-label="Sections"><a href="#product-dev">Product dev</a><a href="#applied-ai">Applied AI</a><a href="#robotics">Robotics</a><a href="#tools">Tools</a><a href="#music-videos">Music videos</a></nav>
 
     <main>
-      <h2 class="term"><span class="prompt">&gt;</span> <span class="cmd">ls -t ~/experiments</span></h2>
-      <div class="projects">
-        <div class="project" id="exp-005">
-          <img class="raw" src="rikki-dot.png" alt="" />
+      <section id="product-dev" aria-label="Product dev">
+        <h2 class="sec">Product dev</h2>
+        <div class="projects">
+        <div class="project">
+          <img class="raw" src="pouce.png" alt="" />
           <div>
-            <p class="meta"><span class="id">EXP-005</span><span class="st">● RELEASED</span><span>2026-11</span><span>FILM</span></p>
-            <h3 class="scr">RIKKI-DAH!</h3>
-            <p>Rikki is a dot, and he's got something to say. A short animated film made with <a href="https://rust-lang.org/">Rust</a>, <a href="https://fframes.studio/">fframes</a>, <a href="https://tellers.ai/">tellers.ai</a> and <a href="https://suno.com/">Suno</a>.</p>
-            <p class="chips"><span>Rust</span><span>fframes</span><span>tellers.ai</span><span>Suno</span></p>
-            <button type="button" class="play" aria-expanded="false" aria-controls="player-005" data-video="qD4uAPqt3Wo" data-title="Rikki-Dah!">▶ Play</button>
+            <p class="meta"><span class="st">live</span><span>2026-11</span></p>
+            <h3><a class="stretch" href="https://pouce.app">Pouce</a></h3>
+            <p>Each evening, parents and kids tick off the day’s missions together. In French.</p>
+            <p class="chips"><span>Expo</span><span>iOS</span><span>Android</span></p>
+            <p class="links"><button type="button" class="play" aria-expanded="false" aria-controls="player-006" data-video="cBreYM5tURU" data-title="Pouce - Grandir, une mission à la fois" data-label="▶ Demo">▶ Demo</button><a href="https://pouce.app">pouce.app ↗</a><a href="https://apps.apple.com/app/pouce/id6835392266">App Store ↗</a><a href="https://play.google.com/store/apps/details?id=fish.proto.pouce">Google Play ↗</a></p>
           </div>
-          <div class="player" id="player-005" hidden></div>
+          <div class="player" id="player-006" hidden></div>
         </div>
-        <div class="project" id="exp-004">
-          <img class="raw" src="tangled-frequencies.png" alt="" />
+        <div class="project">
+          <img src="slashfacts.png" alt="" />
           <div>
-            <p class="meta"><span class="id">EXP-004</span><span class="st">● RELEASED</span><span>2026-11</span><span>FILM</span></p>
-            <h3 class="scr">TANGLED FREQUENCIES</h3>
-            <p>An experimental music video, made with Remotion and Suno.</p>
-            <p class="chips"><span>Remotion</span><span>Suno</span></p>
-            <button type="button" class="play" aria-expanded="false" aria-controls="player-004" data-video="1hY2pKJE_qs" data-title="Tangled Frequencies">▶ Play</button>
+            <p class="meta"><span class="st">live</span><span>2026-09</span></p>
+            <h3><a class="stretch" href="https://slashfacts.proto.fish">SlashFacts</a></h3>
+            <p>How are your tables doin’? Times tables 2–9, one stroke per answer.</p>
+            <p class="chips"><span>Expo</span><span>Web</span><span>iOS</span><span>Android</span></p>
+            <p class="links"><button type="button" class="play" aria-expanded="false" aria-controls="player-002" data-video="DlFRERyzQJI" data-title="SlashFacts - POP" data-label="▶ Demo">▶ Demo</button><a href="https://slashfacts.proto.fish">Web ↗</a><a href="https://apps.apple.com/us/app/slashfacts-times-tables/id6834372742">App Store ↗</a><a href="https://play.google.com/store/apps/details?id=fish.proto.slashfacts">Google Play ↗</a><a href="https://f-droid.org/packages/fish.proto.slashfacts/">F-Droid ↗</a><a href="https://github.com/PROTO-fish/slashfacts">GitHub ↗</a></p>
           </div>
-          <div class="player" id="player-004" hidden></div>
+          <div class="player" id="player-002" hidden></div>
         </div>
+        </div>
+      </section>
+      <section id="applied-ai" aria-label="Applied AI">
+        <h2 class="sec">Applied AI</h2>
+        <div class="projects">
+        <div class="project">
+          <img src="plantnet.svg" alt="" />
+          <div>
+            <p class="meta"><span class="st exp">experimental</span><span>2026-06</span></p>
+            <h3><a class="stretch" href="https://huggingface.co/spaces/cpoisson/plantnet300k-offline">PlantNet Offline</a></h3>
+            <p>Names a plant from a photo, among 1,081 species. The model runs in your browser.</p>
+            <p class="chips"><span>ONNX Runtime Web</span><span>WASM</span><span>PyTorch</span></p>
+            <p class="links"><a href="https://huggingface.co/spaces/cpoisson/plantnet300k-offline">Demo ↗</a><a href="https://huggingface.co/cpoisson/plantnet300k-mobilenetv3-small">Models ↗</a></p>
+          </div>
+        </div>
+        <div class="project">
+          <img class="raw" src="trash-optimizer.png" alt="" />
+          <div>
+            <p class="meta"><span class="st exp">experimental</span><span>2025-12</span></p>
+            <h3><a class="stretch" href="https://huggingface.co/spaces/cpoisson/trash-optimizer">Trash Optimizer</a></h3>
+            <p>Photograph your waste to get its category and where to drop it off. Built by four of us at Le Wagon bootcamp.</p>
+            <p class="chips"><span>PyTorch</span><span>EfficientNet</span><span>Gradio</span></p>
+            <p class="links"><a href="https://huggingface.co/spaces/cpoisson/trash-optimizer">Demo ↗</a><a href="https://github.com/cpoisson/trash-optimizer">GitHub ↗</a></p>
+          </div>
+        </div>
+        </div>
+      </section>
+      <section id="robotics" aria-label="Robotics">
+        <h2 class="sec">Robotics</h2>
+        <div class="projects">
         <div class="project" id="exp-003">
-          <img class="raw" src="s2snoop.png" alt="" />
+          <img src="s2snoop.svg" alt="" />
           <div>
-            <p class="meta"><span class="id">EXP-003</span><span class="st exp">● EXPERIMENTAL</span><span>2026-10</span><span>TOOL</span></p>
-            <h3 class="scr">S2SNOOP</h3>
-            <p>Listen in on your voice agent: watch OpenAI Realtime and speech-to-speech sessions live, then replay them with aligned audio.</p>
+            <p class="meta"><span class="st exp">experimental</span><span>2026-10</span></p>
+            <h3>S2Snoop</h3>
+            <p>Watch OpenAI Realtime and speech-to-speech sessions live, then replay them with aligned audio.</p>
             <p class="chips"><span>Python</span><span>OpenAI Realtime</span><span>Speech-to-speech</span></p>
-            <p class="links"><button type="button" class="play" aria-expanded="false" aria-controls="player-003" data-video="FeTdXfUy-Gc" data-title="S2Snoop / Realtime Scope Demo" data-label="▶ Demo">▶ Demo</button><a href="https://github.com/cpoisson/s2snoop">Code on GitHub ↗</a></p>
+            <p class="links"><button type="button" class="play" aria-expanded="false" aria-controls="player-003" data-video="FeTdXfUy-Gc" data-title="S2Snoop / Realtime Scope Demo" data-label="▶ Demo">▶ Demo</button><a href="https://github.com/cpoisson/s2snoop">GitHub ↗</a></p>
           </div>
           <div class="player" id="player-003" hidden></div>
         </div>
         <div class="project">
           <img src="reachy-sonos.png" alt="" />
           <div>
-            <p class="meta"><span class="id">EXP-001</span><span class="st">● LIVE</span><span>2026-09</span><span>ROBOT</span></p>
-            <h3><a class="stretch scr" href="https://huggingface.co/spaces/cpoisson/reachy-mini-sonos-control">REACHY × SONOS</a></h3>
+            <p class="meta"><span class="st">live</span><span>2026-09</span></p>
+            <h3><a class="stretch" href="https://huggingface.co/spaces/cpoisson/reachy-mini-sonos-control">Reachy × Sonos</a></h3>
             <p>Control your Sonos system by talking to Reachy Mini.</p>
             <p class="chips"><span>Reachy Mini</span><span>Hugging Face</span></p>
           </div>
         </div>
-        <div class="project">
-          <img src="slashfacts.png" alt="" />
-          <div>
-            <p class="meta"><span class="id">EXP-002</span><span class="st">● LIVE</span><span>2026-09</span><span>APP</span></p>
-            <h3><a class="stretch scr" href="https://slashfacts.proto.fish">SLASHFACTS</a></h3>
-            <p>How are your tables doin’? Times tables 2–9, one stroke per answer.</p>
-            <p class="chips"><span>Expo</span><span>Web</span><span>iOS</span><span>Android</span></p>
-            <p class="store-links">
-              <a href="https://slashfacts.proto.fish">Web ↗</a><span aria-hidden="true">·</span>
-              <a href="https://apps.apple.com/us/app/slashfacts-times-tables/id6834372742">App Store ↗</a><span aria-hidden="true">·</span>
-              <a href="https://play.google.com/store/apps/details?id=fish.proto.slashfacts">Google Play ↗</a><span aria-hidden="true">·</span>
-              <a href="https://f-droid.org/packages/fish.proto.slashfacts/">F-Droid ↗</a>
-            </p>
-            <p class="links"><button type="button" class="play" aria-expanded="false" aria-controls="player-002" data-video="m1Tn2aq8ODs" data-title="SlashFacts: multiplication tables in one slash" data-label="▶ Demo">▶ Demo</button><a href="https://github.com/PROTO-fish/slashfacts">GitHub ↗</a></p>
-          </div>
-          <div class="player short" id="player-002" hidden></div>
         </div>
-      </div>
+      </section>
+      <section id="tools" aria-label="Tools">
+        <h2 class="sec">Tools</h2>
+        <div class="projects">
+        <div class="project">
+          <img src="repo-pulse.svg" alt="" />
+          <div>
+            <p class="meta"><span class="st exp">experimental</span><span>2026-10</span></p>
+            <h3><a class="stretch" href="https://charlespoisson.com/repo-pulse/">repo-pulse</a></h3>
+            <p>Turns a public GitHub repo into a short slide deck on its health, for its maintainers.</p>
+            <p class="chips"><span>Python</span><span>Agent skill</span></p>
+            <p class="links"><button type="button" class="play" aria-expanded="false" aria-controls="player-009" data-video="IlvXPRT8Y-0" data-title="Repo-Pulse: your open-source project's health, in one deck" data-label="▶ Demo">▶ Demo</button><a href="https://charlespoisson.com/repo-pulse/">Examples ↗</a><a href="https://github.com/cpoisson/repo-pulse">GitHub ↗</a></p>
+          </div>
+          <div class="player" id="player-009" hidden></div>
+        </div>
+        </div>
+      </section>
+      <section id="music-videos" aria-label="Music videos">
+        <h2 class="sec">Music videos</h2>
+        <div class="projects">
+        <div class="project" id="exp-005">
+          <img class="raw" src="rikki-dot.png" alt="" />
+          <div>
+            <p class="meta"><span class="st">released</span><span>2026-11</span></p>
+            <h3>Rikki-Dah!</h3>
+            <p>A short animated film. Rikki is a dot, and he's got something to say.</p>
+            <p class="chips"><span>Rust</span><span>fframes</span><span>tellers.ai</span><span>Suno</span></p>
+            <p class="links"><button type="button" class="play" aria-expanded="false" aria-controls="player-005" data-video="qD4uAPqt3Wo" data-title="Rikki-Dah!">▶ Play</button></p>
+          </div>
+          <div class="player" id="player-005" hidden></div>
+        </div>
+        <div class="project" id="exp-004">
+          <img class="raw" src="tangled-frequencies.png" alt="" />
+          <div>
+            <p class="meta"><span class="st">released</span><span>2026-11</span></p>
+            <h3>Tangled Frequencies</h3>
+            <p>Motion design cut to the beat of the song.</p>
+            <p class="chips"><span>Remotion</span><span>Suno</span></p>
+            <p class="links"><button type="button" class="play" aria-expanded="false" aria-controls="player-004" data-video="1hY2pKJE_qs" data-title="Tangled Frequencies">▶ Play</button></p>
+          </div>
+          <div class="player" id="player-004" hidden></div>
+        </div>
+        </div>
+      </section>
       <p class="term next" aria-hidden="true"><span class="prompt">&gt;</span> <span class="cursor">_</span></p>
     </main>
 
@@ -453,8 +466,6 @@
     </script>
     <script>
       (() => {
-        const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
         // Inline video: nothing from YouTube loads until Play is pressed.
         document.querySelectorAll('.play').forEach((btn) => {
           const card = btn.closest('.project');
@@ -478,38 +489,6 @@
           });
         });
 
-        if (still) return;
-
-        // Hovering a card scrambles its title into fish glyphs, then resolves it.
-        const GLYPHS = '<>/_º()~=#%01';
-        document.querySelectorAll('.project').forEach((card) => {
-          const t = card.querySelector('.scr');
-          if (!t) return;
-          const final = t.textContent;
-          t.setAttribute('aria-label', final);
-          let busy = false;
-          card.addEventListener('mouseenter', () => {
-            if (busy || card.classList.contains('playing')) return;
-            busy = true;
-            let frame = 0;
-            const id = setInterval(() => {
-              frame++;
-              t.textContent = [...final].map((c, i) => (c === ' ' || i < frame - 3 ? c : GLYPHS[Math.floor(Math.random() * GLYPHS.length)])).join('');
-              if (frame > final.length + 3) { clearInterval(id); t.textContent = final; busy = false; }
-            }, 35);
-          });
-        });
-
-        // Now and then an experiment ID flickers to hex.
-        setInterval(() => {
-          const ids = document.querySelectorAll('.meta .id');
-          const el = ids[Math.floor(Math.random() * ids.length)];
-          if (!el) return;
-          const orig = el.textContent;
-          el.textContent = '0x' + Math.floor(Math.random() * 0xffff).toString(16).toUpperCase().padStart(4, '0');
-          el.classList.add('flick');
-          setTimeout(() => { el.textContent = orig; el.classList.remove('flick'); }, 140);
-        }, 2600);
       })();
     </script>
   </body>
