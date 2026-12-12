@@ -34,6 +34,9 @@ const label = (id) => pack.carols?.[id]?.label ?? id;
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
+// real shadows: with only the soft blob under them the ducks look as if they float (#161)
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.domElement.className = "factory-canvas";
 root.append(renderer.domElement);
 
@@ -66,6 +69,11 @@ look.copy(VIEW.cards.look);
 scene.add(new THREE.HemisphereLight("#c8c4ff", "#ffe6c8", 1.25));
 const key = new THREE.DirectionalLight("#ffcf8a", 1.9);
 key.position.set(-9, 13, 16);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.bias = -0.0004;
+key.shadow.normalBias = 0.02;
+Object.assign(key.shadow.camera, { left: -16, right: 16, top: 12, bottom: -12, near: 1, far: 50 });
 scene.add(key);
 const stage = buildChoirStage(scene);
 // stars and falling snow
@@ -100,10 +108,10 @@ micro.group.scale.setScalar(DUCK);
 scene.add(micro.group);
 const flock = createFlock(scene, DUCK);
 const ducks = [{ id: "micro", spec: { voice: 1 }, duck: micro, g: micro.group, size: DUCK }, ...flock.list];
-// waiting behind the stage, in a loose crowd, facing the children
+// waiting on the street, in a loose crowd, facing the children
 ducks.forEach((f, i) => {
   f.g.visible = true;
-  f.g.position.set((i - (ducks.length - 1) / 2) * 1.35, 0, 2.2 + (i % 2) * 0.9);
+  f.g.position.set((i - (ducks.length - 1) / 2) * 1.35, 0, 5.4 + (i % 2) * 0.9);
   f.g.rotation.set(0, 0, 0);
 });
 
@@ -160,6 +168,14 @@ renderer.setAnimationLoop((now) => {
   for (const f of [...frames]) f();
   micro.update(dt);
   flock.update(dt);
+  // the flock turns its ducks' shadows off when their model arrives (flock.js): on, here
+  for (const f of ducks) {
+    if (f.cast || !f.duck.model) continue;
+    f.cast = true;
+    f.g.traverse((o) => {
+      if (o.isMesh && o.name !== "contact" && !o.material.transparent) o.castShadow = true;
+    });
+  }
   stage.update(dt);
   const pos = snow.geometry.getAttribute("position");
   for (let i = 0; i < pos.count; i++) {

@@ -9,7 +9,7 @@ import { G, mat } from "./factory/mats.js";
 import { buildDecoHouse, houseSeed } from "./factory/houses.js";
 import { buildForest, buildMounds, buildLampPost, buildSnowman, buildGarland, buildPresent, firGeometry, glowSprite, smokeStep } from "./factory/props.js";
 import { sealGeometry } from "./factory/seals.js";
-import { snowTexture } from "./factory/textures.js";
+import { snowTexture, canvasTexture } from "./factory/textures.js";
 
 const BULBS = ["#ff4a4a", "#ffd21e", "#4ad86a", "#5aa8ff", "#fff1c8", "#ff8ad0"];
 
@@ -21,6 +21,52 @@ export function buildChoirStage(scene) {
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   scene.add(ground);
+
+  // the street the choir stands on: cobbles under a dusting of snow, a granite curb on each side
+  const STREET = { z0: 3.8, z1: 11.6, w: 44 };
+  const cobbles = canvasTexture(512, 512, (g, W, H) => {
+    g.fillStyle = "#8a8490";
+    g.fillRect(0, 0, W, H);
+    const rows = 12, h = H / rows;
+    for (let r = 0; r < rows; r++) {
+      const shift = r % 2 ? h * 0.55 : 0;
+      for (let x = -shift; x < W; x += h * 1.1) {
+        const k = 0.86 + ((r * 31 + Math.round(x) * 7) % 13) / 60;
+        g.fillStyle = `rgb(${Math.round(150 * k)},${Math.round(142 * k)},${Math.round(150 * k)})`;
+        g.beginPath();
+        g.roundRect(x + 3, r * h + 3, h * 1.1 - 6, h - 6, 10);
+        g.fill();
+      }
+    }
+    // the dusting of snow: soft white patches, more along the edges
+    for (let i = 0; i < 900; i++) {
+      const y = Math.random() * H, edge = Math.min(y, H - y) / H;
+      if (Math.random() < edge * 1.6) continue;
+      g.fillStyle = `rgba(250,250,255,${0.25 + Math.random() * 0.5})`;
+      g.beginPath();
+      g.arc(Math.random() * W, y, 2 + Math.random() * 9, 0, Math.PI * 2);
+      g.fill();
+    }
+  });
+  cobbles.wrapS = cobbles.wrapT = THREE.RepeatWrapping;
+  cobbles.repeat.set(STREET.w / 3, (STREET.z1 - STREET.z0) / 3);
+  cobbles.anisotropy = 8;
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(STREET.w, STREET.z1 - STREET.z0), new THREE.MeshStandardMaterial({ map: cobbles, color: "#f4f0fa", roughness: 0.9 }));
+  road.rotation.x = -Math.PI / 2;
+  road.position.set(0, 0.004, (STREET.z0 + STREET.z1) / 2);
+  road.receiveShadow = true;
+  scene.add(road);
+  const curbM = mat("#9a96a4", { roughness: 0.85 }), curbSnow = mat("#f6f7ff", { roughness: 0.95 });
+  for (const z of [STREET.z0, STREET.z1]) {
+    const c = new THREE.Mesh(G.box(), curbM);
+    c.scale.set(STREET.w, 0.14, 0.32);
+    c.position.set(0, 0.07, z);
+    c.receiveShadow = true;
+    const s = new THREE.Mesh(G.box(), curbSnow);
+    s.scale.set(STREET.w, 0.05, 0.26);
+    s.position.set(0, 0.16, z - 0.02);
+    scene.add(c, s);
+  }
 
   // the cottages, a little turned toward the middle, a string of lights along each roof
   for (const [x, z, w, ry, seed] of [[-10, -9, 4.2, 0.3, 3], [0, -12, 5.2, 0, 11], [10, -9, 4.2, -0.3, 7]]) {
