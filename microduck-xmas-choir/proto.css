@@ -45,3 +45,11 @@
   .f-carols-title { top: 64px; font-size: 22px; padding: 6px 16px 6px 8px; }
   .f-carols-title svg { width: 32px; height: 32px; }
 }
+/* the whole title, up to three lines, never cut */
+.f-menu .f-carol { max-width: 190px; }
+.f-carol-name { display: block; -webkit-line-clamp: unset; overflow: visible; font-size: 12.5px; line-height: 1.15; }
+.f-menu .f-carol { gap: 6px; padding: 6px 9px 6px 6px; }
+.f-carol-ball { width: 30px; height: 30px; }
+@media (min-width: 700px) { .f-menu .f-carol { min-width: 118px; } }
+.f-carol-name { min-width: min-content; }
+@media (min-width: 700px) { .f-menu .f-carol { min-width: auto; max-width: 180px; } .f-carols-row { gap: 8px; } }
