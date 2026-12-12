@@ -30,10 +30,18 @@
 .f-carol.is-lit .f-carol-ball { animation: none; }
 /* the row sits on the screen's own bottom edge, whatever its shape */
 .f-menu-inner { left: 0; top: 0; width: 100%; height: 100%; transform: none; }
+/* each card as wide as its content, at most 150 px; the five side by side from 700 px wide */
+.f-carols-row { display: flex; justify-content: center; left: 12px; right: 12px; bottom: max(44px, calc(var(--u) * 6)); gap: 10px; overflow-x: auto; scrollbar-width: none; }
+.f-carols-row::-webkit-scrollbar { display: none; }
+.f-menu .f-carol { flex: 0 1 auto; max-width: 150px; min-width: 0; padding: 6px 10px 6px 6px; gap: 8px; }
+.f-carol-ball { width: 36px; height: 36px; }
+.f-carol-name { font-size: 13px; }
 /* a narrow screen: the row scrolls sideways */
+@media (max-width: 699px) {
+  .f-carols-row { justify-content: flex-start; scroll-snap-type: x mandatory; }
+  .f-menu .f-carol { flex: none; width: 140px; scroll-snap-align: start; }
+}
 @media (max-aspect-ratio: 4/3) {
-  .f-carols-row { display: flex; overflow-x: auto; left: 12px; right: 0; bottom: 44px; padding: 0 12px 6px 0; scroll-snap-type: x mandatory; }
-  .f-menu .f-carol { flex: none; width: 46vw; scroll-snap-align: start; }
   .f-carols-title { top: 64px; font-size: 22px; padding: 6px 16px 6px 8px; }
   .f-carols-title svg { width: 32px; height: 32px; }
 }
