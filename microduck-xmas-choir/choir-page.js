@@ -5,6 +5,7 @@
 
 import * as THREE from "three";
 import { createDuck } from "./factory/duck.js";
+import { buildChoirStage } from "./choir-stage.js";
 import { createFlock } from "./factory/flock.js";
 import { createChoir } from "./factory/choir.js";
 import { CHOIR_PIECES } from "./factory/choir-pieces.js";
@@ -29,7 +30,7 @@ const pack = await fetch(new URL(`content/${lang}/pack.json`, import.meta.url))
 const title = pack.modes?.choir?.label ?? "La chorale";
 const label = (id) => pack.carols?.[id]?.label ?? id;
 
-// ---- the stage: night sky, snow, a few lamps ---------------------------------------------------
+// ---- the stage: a warm night sky, the village square (choir-stage.js) ---------------------------------------------------
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -42,15 +43,15 @@ sky.width = 2;
 sky.height = 256;
 {
   const c = sky.getContext("2d"), grad = c.createLinearGradient(0, 0, 0, 256);
-  grad.addColorStop(0, "#060b24");
-  grad.addColorStop(0.6, "#1c2f66");
-  grad.addColorStop(1, "#3d5596");
+  grad.addColorStop(0, "#0d1840");
+  grad.addColorStop(0.55, "#2c3a78");
+  grad.addColorStop(1, "#8a6f9a");
   c.fillStyle = grad;
   c.fillRect(0, 0, 2, 256);
 }
 scene.background = new THREE.CanvasTexture(sky);
 scene.background.colorSpace = THREE.SRGBColorSpace;
-scene.fog = new THREE.Fog("#2a3f7c", 30, 90);
+scene.fog = new THREE.Fog("#5a4f80", 35, 95);
 
 const camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.1, 400);
 const look = new THREE.Vector3();
@@ -61,48 +62,12 @@ const VIEW = {
 camera.position.copy(VIEW.cards.pos);
 look.copy(VIEW.cards.look);
 
-scene.add(new THREE.HemisphereLight("#9fb6ff", "#ffffff", 1.1));
-const moon = new THREE.DirectionalLight("#cfdcff", 1.4);
-moon.position.set(-8, 14, 12);
-scene.add(moon);
-
-const ground = new THREE.Mesh(new THREE.CircleGeometry(80, 64), new THREE.MeshStandardMaterial({ color: "#eef3ff", roughness: 0.95 }));
-ground.rotation.x = -Math.PI / 2;
-scene.add(ground);
-
-// soft drifts and fir trees around the stage
-const snowMat = new THREE.MeshStandardMaterial({ color: "#f4f7ff", roughness: 1 });
-const firMat = new THREE.MeshStandardMaterial({ color: "#1f6a4c", roughness: 0.9 });
-for (const [x, z, s] of [[-13, 2, 3], [12, 1, 3.6], [-9, -6, 4], [8, -8, 5], [0, -12, 6]]) {
-  const drift = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 12), snowMat);
-  drift.scale.set(s, s * 0.3, s * 0.8);
-  drift.position.set(x, 0, z);
-  scene.add(drift);
-}
-for (const [x, z, h] of [[-15, -2, 7], [-11, -9, 9], [14, -4, 8], [17, 3, 6], [-18, 6, 5], [5, -15, 10]]) {
-  const tree = new THREE.Group();
-  for (let i = 0; i < 3; i++) {
-    const cone = new THREE.Mesh(new THREE.ConeGeometry(h * (0.32 - i * 0.07), h * 0.45, 16), firMat);
-    cone.position.y = h * (0.3 + i * 0.2);
-    const cap = new THREE.Mesh(new THREE.ConeGeometry(h * (0.2 - i * 0.04), h * 0.16, 16), snowMat);
-    cap.position.y = cone.position.y + h * 0.16;
-    tree.add(cone, cap);
-  }
-  tree.position.set(x, 0, z);
-  scene.add(tree);
-}
-// three lamp posts, warm
-const poleMat = new THREE.MeshStandardMaterial({ color: "#2b2f3a", metalness: 0.4, roughness: 0.5 });
-const bulbMat = new THREE.MeshStandardMaterial({ color: "#fff1c2", emissive: "#ffc861", emissiveIntensity: 2.2 });
-for (const [x, z] of [[-9, 4], [9, 4], [0, -3]]) {
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 4.2, 12), poleMat);
-  pole.position.set(x, 2.1, z);
-  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 12), bulbMat);
-  bulb.position.set(x, 4.4, z);
-  const light = new THREE.PointLight("#ffcf7a", 18, 14, 1.6);
-  light.position.set(x, 4.2, z);
-  scene.add(pole, bulb, light);
-}
+// a warm night: a golden key light, a soft sky, the windows and lanterns for the rest
+scene.add(new THREE.HemisphereLight("#c8c4ff", "#ffe6c8", 1.25));
+const key = new THREE.DirectionalLight("#ffcf8a", 1.9);
+key.position.set(-9, 13, 16);
+scene.add(key);
+const stage = buildChoirStage(scene);
 // stars and falling snow
 const dot = (() => {
   const c = document.createElement("canvas");
@@ -175,7 +140,7 @@ const player = createChoirPlayer();
 player.setVolume(0.6);
 let muted = params.get("mute") === "1";
 player.setEnabled(!muted);
-const env = { choir: player, choirPiece: undefined, sfx: () => {} };
+const env = { choir: player, choirPiece: undefined, spotlight: false, sfx: () => {} };
 const choir = createChoir(env, { ducks: () => ducks, go, camTo, view: VIEW.choir, music: () => {} });
 
 function resize() {
@@ -195,6 +160,7 @@ renderer.setAnimationLoop((now) => {
   for (const f of [...frames]) f();
   micro.update(dt);
   flock.update(dt);
+  stage.update(dt);
   const pos = snow.geometry.getAttribute("position");
   for (let i = 0; i < pos.count; i++) {
     let y = pos.getY(i) - dt * (0.9 + (i % 7) * 0.12);

@@ -113,6 +113,7 @@ export function choirSpots(ducks, parts) {
 }
 
 /**
+ * env.spotlight: false for no beam of light on the soloist (the choir page, #161); he still steps out.
  * env.choirPiece: the carol to sing (`settings.choirPiece`, web/factory/choir-pieces.js), unless
  * gather and sing are given another (`piece`: the concert's, picked on the menu).
  * deps (from finale.js): { ducks() → the ducks on stage [{ id, spec, duck, g, size }], go(task, f, x,
@@ -176,7 +177,9 @@ export function createChoir(env, deps) {
     const solo = soloOf(score), star = solo ? ducks[soloist] : null;
     deps.music((m) => m?.play?.(null, { fadeMs: 900 }));
     // the soloist steps forward, into a beam of light
-    if (star) {
+    const lit = star && env.spotlight !== false;
+    if (star && !lit) await deps.go(task, star, ...SOLO_SPOT, { speed: 3.5, motion: star.spec.skates ? "skate" : "walk" });
+    if (lit) {
       beam ??= makeBeam();
       star.g.parent?.add(beam.group);
       const [x, z] = SOLO_SPOT;
@@ -217,7 +220,7 @@ export function createChoir(env, deps) {
         const sway = b < 0 ? 0 : Math.sin((Math.PI * b) / 2) * Math.min(1, b / 2);
         const kL = slew(TAU.level, dt), kO = slew(TAU.open, dt);
         // the light goes down as the whole choir comes in
-        if (star) beam.set(Math.min(1, Math.max(0, (solo.tutti - b) / 1.5)));
+        if (lit) beam.set(Math.min(1, Math.max(0, (solo.tutti - b) / 1.5)));
         for (const v of voices) {
           const a = v.cursor.at(Math.max(0, now - v.onset));
           const on = now >= 0 && a.note ? 1 : 0;
