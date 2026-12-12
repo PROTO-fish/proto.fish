@@ -1,0 +1,21 @@
+/* proto.fish chrome for the choir: Archivo, black, white, sage and terracotta. The stage and the
+   ducks are the game's own; only the cards, the back mark and the credits change. */
+@font-face { font-family: 'Archivo'; font-style: normal; font-weight: 400 900; font-stretch: 62% 125%; font-display: swap; src: url('../fonts/archivo-latin.woff2') format('woff2'); }
+.factory { --ink: #fff; --font-fun: 'Archivo', 'Helvetica Neue', Arial, sans-serif; --font-key: 'Archivo', 'Helvetica Neue', Arial, sans-serif; font-family: var(--font-fun); }
+.f-menu { background: radial-gradient(ellipse 70% 60% at 50% 42%, rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.7)); }
+.f-carols-title { background: #000; border: 1px solid #4a4a4a; border-radius: calc(var(--u) * 2); color: #fff; font-weight: 900; font-stretch: 112%; letter-spacing: -0.01em; }
+.f-carols-title svg { --b: #6ea37c; }
+.f-menu .f-carol { background: #000; border-radius: calc(var(--u) * 2.4); box-shadow: inset 0 0 0 1px #2a2a2a, 0 calc(var(--u) * 2) calc(var(--u) * 4) rgba(0, 0, 0, 0.5); }
+.f-menu .f-carol .f-shop-cap { display: none; }
+.f-carol-name { color: #fff; font-weight: 800; font-stretch: 112%; letter-spacing: -0.01em; }
+.f-carol.is-lit, .f-carol:hover, .f-carol:focus-visible { box-shadow: inset 0 0 0 calc(var(--u) * 0.5) #6ea37c, 0 calc(var(--u) * 2) calc(var(--u) * 4) rgba(0, 0, 0, 0.5); }
+.f-carol:focus-visible { outline: 2px solid #c96a45; outline-offset: 3px; }
+.c-mute { background: #000; border: 1px solid #4a4a4a; color: #fff; }
+.c-credit { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; color: #c9c9c9; }
+.c-credit a { color: #fff; text-underline-offset: 2px; }
+.c-back { position: absolute; left: calc(var(--u) * 3); top: calc(var(--u) * 3); z-index: 5; display: flex; align-items: center; gap: 0.4em; padding: 0.35em 0.7em; border: 1px solid #4a4a4a; border-radius: 8px; background: #000; color: #fff; text-decoration: none; font-weight: 900; font-stretch: 112%; font-size: max(14px, calc(var(--u) * 2.6)); }
+.c-back img { height: 1.2em; }
+.c-back b { color: #6ea37c; }
+.c-back:hover { border-color: #6ea37c; }
+.c-back:focus-visible { outline: 2px solid #c96a45; outline-offset: 3px; }
+.c-back img { filter: invert(1); }

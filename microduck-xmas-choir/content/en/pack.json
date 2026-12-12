@@ -1,0 +1,25 @@
+{
+  "modes": {
+    "choir": {
+      "label": "The choir",
+      "hint": "The ducks sing for Christmas"
+    }
+  },
+  "carols": {
+    "jingle_bells": {
+      "label": "Jingle Bells"
+    },
+    "we_wish_you": {
+      "label": "We Wish You a Merry Christmas"
+    },
+    "deck_the_halls": {
+      "label": "Deck the Halls"
+    },
+    "o_tannenbaum": {
+      "label": "O Christmas Tree"
+    },
+    "les_anges": {
+      "label": "Angels We Have Heard on High"
+    }
+  }
+}

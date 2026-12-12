@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Micro Duck Xmas Choir · PROTO/fish</title>
+  <link rel="stylesheet" href="styles/factory.css">
+  <link rel="stylesheet" href="proto.css">
+  <meta name="description" content="Micro Ducks sing four-part Christmas carols in the snow.">
+  <link rel="canonical" href="https://proto.fish/microduck-xmas-choir/">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="icon" href="../icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <style>
+    html, body { margin: 0; height: 100%; background: #0b1433; }
+    #choir { position: fixed; inset: 0; }
+    .c-mute { position: absolute; right: calc(var(--u) * 3); top: calc(var(--u) * 3); z-index: 5; width: calc(var(--u) * 9); height: calc(var(--u) * 9); border: 0; border-radius: 50%; background: rgba(8, 14, 40, 0.6); color: #ffe9b0; cursor: pointer; display: grid; place-items: center; }
+    .c-mute svg { width: 60%; height: 60%; }
+    .c-credit { position: absolute; left: 0; right: 0; bottom: calc(var(--u) * 1.2); z-index: 5; text-align: center; font-size: max(11px, calc(var(--u) * 1.8)); color: rgba(255, 246, 224, 0.75); }
+    .c-credit a { color: #ffe9b0; }
+    .f-carols .f-carols-title { cursor: default; }
+  </style>
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
+</head>
+<body>
+  <main id="choir" class="factory"><a class="c-back" href="https://proto.fish/" aria-label="proto.fish"><img src="../logo-mark.svg" alt="">PROTO<b>/</b>fish</a></main>
+  <script type="module" src="./choir-page.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{
+  "modes": {
+    "choir": {
+      "label": "O coro",
+      "hint": "Os patos cantam o Natal"
+    }
+  },
+  "carols": {
+    "jingle_bells": {
+      "label": "Jingle Bells"
+    },
+    "we_wish_you": {
+      "label": "We Wish You a Merry Christmas"
+    },
+    "deck_the_halls": {
+      "label": "Deck the Halls"
+    },
+    "o_tannenbaum": {
+      "label": "Ó pinheirinho de Natal"
+    },
+    "les_anges": {
+      "label": "Os anjos nos nossos campos"
+    }
+  }
+}

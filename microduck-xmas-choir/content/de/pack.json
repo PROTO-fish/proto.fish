@@ -1,0 +1,25 @@
+{
+  "modes": {
+    "choir": {
+      "label": "Der Chor",
+      "hint": "Die Enten singen zu Weihnachten"
+    }
+  },
+  "carols": {
+    "jingle_bells": {
+      "label": "Jingle Bells"
+    },
+    "we_wish_you": {
+      "label": "We Wish You a Merry Christmas"
+    },
+    "deck_the_halls": {
+      "label": "Deck the Halls"
+    },
+    "o_tannenbaum": {
+      "label": "O Tannenbaum"
+    },
+    "les_anges": {
+      "label": "Engel auf den Feldern singen"
+    }
+  }
+}
