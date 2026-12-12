@@ -20,6 +20,29 @@
     .c-credit { position: absolute; left: 0; right: 0; bottom: calc(var(--u) * 1.2); z-index: 5; text-align: center; font-size: max(11px, calc(var(--u) * 1.8)); color: rgba(255, 246, 224, 0.75); }
     .c-credit a { color: #ffe9b0; }
     .f-carols .f-carols-title { cursor: default; }
+    .c-game, .c-nudge {
+      position: absolute; z-index: 5; color: #fffaf0; text-decoration: none; font-weight: 700;
+      background: linear-gradient(rgba(22, 32, 70, 0.84), var(--panel, rgba(10, 18, 48, 0.78)));
+      border: calc(var(--u) * 0.25) solid var(--panel-edge, rgba(255, 233, 176, 0.35));
+      box-shadow: 0 calc(var(--u) * 0.8) calc(var(--u) * 2.4) rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(calc(var(--u) * 0.6));
+    }
+    .c-game {
+      left: calc(var(--u) * 3); top: calc(var(--u) * 3); height: calc(var(--u) * 9); box-sizing: border-box;
+      display: flex; align-items: center; gap: calc(var(--u) * 1.2); padding: 0 calc(var(--u) * 3);
+      border-radius: calc(var(--u) * 4.5); font-size: max(12px, calc(var(--u) * 2.6));
+    }
+    .c-game:hover, .c-game:focus-visible, .c-nudge:hover { filter: brightness(1.15); }
+    .c-nudge {
+      left: 50%; bottom: calc(var(--u) * 22); width: max-content; max-width: 86vw;
+      padding: calc(var(--u) * 1.6) calc(var(--u) * 3.4); border-radius: calc(var(--u) * 3);
+      font-size: max(13px, calc(var(--u) * 3.2)); text-align: center;
+      opacity: 0; transform: translate(-50%, calc(var(--u) * 3)); pointer-events: none;
+      transition: opacity .6s ease, transform .6s cubic-bezier(.2, .8, .3, 1.2);
+    }
+    .c-nudge.is-up { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+    .c-nudge b { color: #ffe9b0; }
+    @media (prefers-reduced-motion: reduce) { .c-nudge { transition: opacity .3s; transform: translate(-50%, 0); } }
   </style>
   <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
 </head>
@@ -33,7 +56,29 @@
       if (!credit) return;
       obs.disconnect();
       credit.insertAdjacentHTML("beforeend", ' · <a href="https://proto.fish/">proto.fish</a>');
+      addGame(credit.parentElement);
     }).observe(document.getElementById("choir"), { childList: true });
+
+    // Santa's Toy Factory: a pill in the corner, and a nudge each time a carol ends
+    const GAME = "https://huggingface.co/spaces/cpoisson/reachy_mini_santa_factory";
+    function addGame(root) {
+      root.insertAdjacentHTML("beforeend",
+        `<a class="c-game" href="${GAME}" target="_blank" rel="noopener">🎅 Santa's Toy Factory ↗</a>` +
+        `<a class="c-nudge" href="${GAME}" target="_blank" rel="noopener" aria-live="polite">` +
+        `These ducks sing in <b>Santa's Toy Factory</b>, a game for Reachy Mini. Play it ↗</a>`);
+      const nudge = root.querySelector(".c-nudge");
+      const carols = root.querySelector(".f-carols");
+      if (!carols) return;
+      let timer;
+      new MutationObserver(() => {
+        if (carols.hidden) { nudge.classList.remove("is-up"); return; }
+        clearTimeout(timer);
+        const top = carols.querySelector(".f-carols-row")?.getBoundingClientRect().top ?? innerHeight * 0.8;
+        nudge.style.bottom = `${Math.round(root.getBoundingClientRect().bottom - top + 12)}px`;
+        nudge.classList.add("is-up");
+        timer = setTimeout(() => nudge.classList.remove("is-up"), 9000);
+      }).observe(carols, { attributes: true, attributeFilter: ["hidden"] });
+    }
   </script>
 </body>
 </html>
