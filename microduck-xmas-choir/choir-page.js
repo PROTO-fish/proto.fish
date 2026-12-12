@@ -274,4 +274,7 @@ async function sing(piece) {
   carols.hidden = false;
   busy = false;
 }
+// any first touch, click or key unlocks the audio (iOS asks for pointerup / touchend / click)
+for (const type of ["pointerdown", "pointerup", "touchend", "click", "keydown"])
+  addEventListener(type, () => player.unlock(), { capture: true, passive: true });
 choir.prepare(cards[lit].dataset.piece); // the first score fetched while the children choose
