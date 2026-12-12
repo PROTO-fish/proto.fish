@@ -24,7 +24,16 @@
   <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
 </head>
 <body>
-  <main id="choir" class="factory"><a class="c-back" href="https://proto.fish/" aria-label="proto.fish"><img src="../logo-mark.svg" alt="">PROTO<b>/</b>fish</a></main>
+  <main id="choir" class="factory"></main>
   <script type="module" src="./choir-page.js"></script>
+  <script>
+    // proto.fish in the credit line, once the page has drawn it
+    new MutationObserver((_, obs) => {
+      const credit = document.querySelector(".c-credit");
+      if (!credit) return;
+      obs.disconnect();
+      credit.insertAdjacentHTML("beforeend", ' · <a href="https://proto.fish/">proto.fish</a>');
+    }).observe(document.getElementById("choir"), { childList: true });
+  </script>
 </body>
 </html>

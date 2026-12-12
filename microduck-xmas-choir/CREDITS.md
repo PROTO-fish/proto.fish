@@ -2,7 +2,7 @@
 
 Pick a carol: the Micro Ducks gather in the snow, one sings the first phrase alone in a beam of
 light, then the whole choir answers in four parts. The voices are synthesised in the browser.
-From Santa's Toy Factory (https://github.com/cpoisson/reachy-mini-santa-factory).
+From Santa's Toy Factory (https://huggingface.co/spaces/cpoisson/reachy_mini_santa_factory).
 
 - The page's code: MIT (`LICENSE`). three.js: MIT (`vendor/LICENSE-three.txt`).
 - `assets/microduck.glb`: adapted from the Micro Duck meshes of
