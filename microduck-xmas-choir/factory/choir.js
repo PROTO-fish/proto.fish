@@ -1,7 +1,5 @@
-// The duck choir of the finale (#81, #99): after the group picture, every Micro Duck gathers and
-// sings a four-part carol (`settings.choirPiece`, web/factory/choir-pieces.js). Seated by voice
-// (the lowest voices sing bass, chorale/voice.js), in four sections from left to right: soprano,
-// alto, tenor, bass; the small ones in front. Micro leads the opening with soft harmonies.
+// Concert orchestration: choirSpots() places the cast; chorale/voice.js assigns the lowest voices
+// to bass. Micro leads the opening with soft harmonies from chorale/introductions.js.
 // The whole choir answers with the same phrase, and each beak and head follows its own
 // part's notes. The voices (Pollen's duck chorale, ported) come from the screen's speakers.
 
@@ -106,7 +104,7 @@ export function loadPiece(name) {
   return pieces.get(id);
 }
 
-/** Where each duck stands, from its part and its size: { id: [x, z] }. */
+/** Fixed marks for the concert cast, otherwise seating by part and size: { id: [x, z] }. */
 export function choirSpots(ducks, parts) {
   const spots = {};
   if (ducks.length === 11 && ducks.every((d) => d.id === "micro" || ROWS.some(({ marks }) => Object.hasOwn(marks, d.id)))) {
@@ -130,9 +128,9 @@ export function choirSpots(ducks, parts) {
 
 /**
  * env.spotlight: false for no beam of light on the soloist (the choir page, #161); he still steps out.
- * env.choirPiece: the carol to sing (`settings.choirPiece`, web/factory/choir-pieces.js), unless
- * gather and sing are given another (`piece`: the concert's, picked on the menu).
- * deps (from finale.js): { ducks() → the ducks on stage [{ id, spec, duck, g, size }], go(task, f, x,
+ * env.choirPiece: the default carol (factory/choir-pieces.js), unless gather and sing receive one.
+ * env.reducedMotion: a MediaQueryList whose matches value reduces performance motion.
+ * deps: { ducks() → the ducks on stage [{ id, spec, duck, g, size }], go(task, f, x,
  * z, opts), camTo(view, ms), view (the camera on the choir), music(fn) }.
  */
 export function createChoir(env, deps) {

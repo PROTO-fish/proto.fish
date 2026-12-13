@@ -1,5 +1,5 @@
 // The duck choir on its own (#161): a snowy stage at night, the five carol cards, and the Micro
-// Ducks singing the one picked (web/factory/choir.js), then the cards again. No robot, no story.
+// Ducks singing the one picked (factory/choir.js), then the cards again. No robot, no story.
 // `?mute=1`: silent (the beaks still keep time). Labels from the content packs, by the browser's
 // language, French first.
 

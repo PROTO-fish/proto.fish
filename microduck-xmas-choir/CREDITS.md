@@ -1,8 +1,12 @@
 # Micro Duck Choir
 
-Pick a carol: the Micro Ducks gather in the snow, one sings the first phrase alone in a beam of
-light, then the whole choir answers in four parts. The voices are synthesised in the browser.
-From Santa's Toy Factory (https://huggingface.co/spaces/cpoisson/reachy_mini_santa_factory).
+Pick one of the five carols from the song bar. After a brief breath, Micro carries the opening
+melody while individual ducks add soft harmonies with gentle stereo separation, then the whole
+choir answers in four parts. Voices and festive instrumental accompaniment are synthesised in
+the browser. The music-note button toggles accompaniment and the speaker button mutes the mix
+during playback; the song and duck acting continue. The song bar returns when the carol ends.
+The permanent Santa’s Toy Factory link opens the
+[Reachy Mini app](https://huggingface.co/spaces/cpoisson/reachy_mini_santa_factory), where the choir originated.
 
 - The page's code: MIT (`LICENSE`). three.js: MIT (`vendor/LICENSE-three.txt`).
 - `assets/microduck.glb`: adapted from the Micro Duck meshes of

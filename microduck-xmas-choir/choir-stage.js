@@ -2,11 +2,11 @@
 // Behind the choir, three village cottages (houses.js) with lit windows, wreaths and a string of
 // lights on each roof, a garland between two lanterns; on the left the big Christmas tree with its
 // baubles, lights, star and presents; on the right a snowman and more presents; firs and mounds
-// all round. The choir stands in the middle (choir.js: x -6.5..6.5, z 5.9..8.2), on a low wooden
+// all round. The choir stands at choir.js's choirSpots() marks, on a low wooden
 // riser of two steps, snow on its ends and a fir swag along its front.
 // The stage returns { update(dt), floorAt(x, z) (the riser's top under a duck, 0 off it), glows
 // ([{ p, color, size }]: every lit window and lantern, for concert-look.js's halos), bulbs (their
-// instanced mesh) }.
+// instanced mesh), paving (the road material, for animated reflection intensity) }.
 
 import * as THREE from "three";
 import { G, mat, mesh } from "./factory/mats.js";
@@ -21,7 +21,7 @@ const BULBS = ["#ffd9a0", "#fff1c8", "#ff6a4a", "#ffd9a0", "#ffc23a", "#fff1c8"]
 const TREE_BULBS = ["#ffd9a0", "#ff5a4a", "#ffc23a", "#fff1c8", "#ff9a5a"];
 const WINDOW = mat("#ffd890", { emissive: "#ffa840", emissiveIntensity: 1.6 }); // houses.js's lit glass, the same cached material
 
-// The choir's riser: two low steps of planks, the back one higher (choir.js rows: z 5.9 and 7.6); the
+// The choir's riser: two low steps of planks, the back one higher; the
 // soloist steps down off its front, onto the street.
 const RISER = { x: 7.6, z0: 4.8, zMid: 6.75, z1: 8.45, lo: 0.3, hi: 0.6, ramp: 0.22 };
 const smooth = (a, b, v) => {

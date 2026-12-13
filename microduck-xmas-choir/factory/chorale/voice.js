@@ -279,7 +279,8 @@ export const duration = (score) => (score.beats * 60) / score.bpm;
 
 /**
  * The ensemble into a mono buffer or, with a staged intro, [left, right].
- * `singers`: from singer(); options: { sr = 24000, room = 0.25, peakDb = -3, tailS = 2.5 }.
+ * `singers`: from singer(), with optional pan (-1..1) and soloGain applied during `introS` seconds.
+ * Options: { sr = 24000, room = 0.25, peakDb = -3, tailS = 2.5, introS = 0 }.
  */
 export function* renderSteps(score, singers, { sr = 24000, room = 0.25, peakDb = -3, tailS = 2.5, introS = 0 } = {}) {
   const total = Math.ceil((duration(score) + tailS) * sr);
