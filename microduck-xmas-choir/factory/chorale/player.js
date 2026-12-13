@@ -8,8 +8,8 @@ const DEFAULT_VOLUME = 0.35;
 // it comes out about as loud as the music, under Reachy's voice and the effects.
 const MIX = 0.6;
 const FADE_S = 0.25;
-// How long start() waits for a suspended or interrupted context (iOS) before singing silently.
-const RESUME_WAIT_S = 1.5;
+// Leave a few render quanta to queue both starts, even when resuming late.
+const START_GUARD_S = 0.02;
 // A tiny silent WAV: played in a loop from the first gesture, it moves older iOS out of the
 // "ambient" audio session that the silent switch mutes.
 const SILENT_WAV =
@@ -17,7 +17,8 @@ const SILENT_WAV =
 
 export function createChoirPlayer() {
   let ctx = null, master = null;
-  let volume = DEFAULT_VOLUME, enabled = true;
+  let volume = DEFAULT_VOLUME, enabled = true, accompaniment = true;
+  const backingGains = new Set();
   const level = () => (enabled ? volume * MIX : 0);
 
   function audio() {
@@ -75,58 +76,102 @@ export function createChoirPlayer() {
   }
 
   return {
-    /** Whether the voices are to be rendered and heard at all (false when muted). */
+    /** Whether the mix is audible (a muted transport can still play at gain zero). */
     get enabled() {
       return enabled;
     },
     /**
-     * Starts the piece `leadS` seconds from now: `samples` (a Float32Array at `sampleRate`, or
-     * null for a silent choir). Returns { time() (seconds since the first beat, negative during
-     * the count-in), stop() }.
+     * Starts the piece `leadS` seconds from now. `samples` and optional `backing` are mono
+     * Float32Arrays of the same length at `sampleRate`. Pass null voices for a clock only.
+     * Returns { time() (seconds since the first beat, negative during the count-in), stop() }.
      */
-    start(samples, sampleRate, leadS) {
-      const a = samples && enabled ? audio() : null;
+    start(samples, sampleRate, leadS, backing = null) {
       const page = performance.now() / 1000 + leadS; // the page's clock until the audio runs
-      let src = null, g = null, t0 = null, stopped = false;
+      const a = samples?.length ? audio() : null;
+      let src = null, band = null, g = null, t0 = null, startAt = null, stopped = false, expiry = null;
+      const unwatch = () => {
+        if (expiry === null) return;
+        clearTimeout(expiry);
+        expiry = null;
+        a.removeEventListener("statechange", onState);
+      };
       const play = () => {
         if (stopped || src) return;
-        const late = performance.now() / 1000 - page; // seconds into the piece already
-        if (late > samples.length / sampleRate) return;
-        const buf = a.createBuffer(1, samples.length, sampleRate);
-        buf.copyToChannel(samples, 0);
-        src = a.createBufferSource();
-        src.buffer = buf;
+        const lengthS = samples.length / sampleRate;
+        if (performance.now() / 1000 - page >= lengthS) return;
+        const source = (data) => {
+          const buf = a.createBuffer(1, data.length, sampleRate);
+          buf.copyToChannel(data, 0);
+          const node = a.createBufferSource();
+          node.buffer = buf;
+          return node;
+        };
+        const voices = source(samples);
+        const instruments = backing?.length === samples.length ? source(backing) : null;
+        // Read both clocks after copying the buffers, and give both sources the same start/seek.
+        const late = performance.now() / 1000 - page, now = a.currentTime;
+        const origin = now - late, when = Math.max(now + START_GUARD_S, origin);
+        const offset = when - origin;
+        if (offset >= lengthS) return;
+        src = voices;
+        band = instruments;
+        t0 = origin;
+        startAt = when;
         g = a.createGain();
         src.connect(g);
         g.connect(master);
-        t0 = a.currentTime - late;
-        src.start(Math.max(a.currentTime, t0), Math.max(0, late));
+        if (band) {
+          const gain = a.createGain();
+          gain.gain.value = Number(accompaniment);
+          backingGains.add(gain);
+          band.connect(gain);
+          gain.connect(g);
+          band.onended = () => {
+            backingGains.delete(gain);
+            gain.disconnect();
+          };
+        }
+        src.start(when, offset);
+        band?.start(when, offset);
       };
-      if (a && a.state === "running") play();
+      const onState = () => {
+        if (a.state === "running") {
+          unwatch();
+          play();
+        } else if (a.state === "closed") unwatch();
+      };
+      if (a?.state === "running") play();
       else if (a && a.state !== "closed") {
-        // iOS: resume() may still be pending, or the context interrupted; wait a little for it
-        const wait = Promise.race([
-          a.resume().catch(() => {}),
-          new Promise((r) => setTimeout(r, RESUME_WAIT_S * 1000)),
-        ]);
-        wait.then(() => {
-          if (a.state === "running") play();
-        });
+        // Audio can be blocked until a gesture. Run on the page clock in the meantime, then
+        // seek both stems to the same point if the context wakes before the piece ends.
+        expiry = setTimeout(unwatch, Math.max(0, (leadS + samples.length / sampleRate) * 1000));
+        a.addEventListener("statechange", onState);
       }
       return {
         time: () => (t0 === null ? performance.now() / 1000 - page : a.currentTime - t0),
         stop() {
           if (stopped) return;
           stopped = true;
+          unwatch();
           if (!src) return;
           const now = a.currentTime;
-          g.gain.setValueAtTime(g.gain.value, now);
-          g.gain.linearRampToValueAtTime(0, now + FADE_S);
-          try {
-            src.stop(now + FADE_S + 0.02);
-          } catch {}
+          let end = now;
+          if (now >= startAt) {
+            g.gain.setValueAtTime(g.gain.value, now);
+            g.gain.linearRampToValueAtTime(0, now + FADE_S);
+            end += FADE_S + 0.02;
+          }
+          for (const node of [src, band]) {
+            try {
+              node?.stop(end);
+            } catch {}
+          }
         },
       };
+    },
+    setAccompaniment(on) {
+      accompaniment = !!on;
+      for (const gain of backingGains) gain.gain.setTargetAtTime(Number(accompaniment), ctx.currentTime, 0.02);
     },
     setVolume(v) {
       volume = Math.min(1, Math.max(0, Number(v) || 0));
@@ -134,11 +179,13 @@ export function createChoirPlayer() {
     },
     setEnabled(on) {
       enabled = !!on;
-      if (master) master.gain.setTargetAtTime(level(), ctx.currentTime, 0.02);
+      if (master) {
+        master.gain.setTargetAtTime(level(), ctx.currentTime, 0.02);
+        if (enabled && ctx.state !== "running" && ctx.state !== "closed") ctx.resume().catch(() => {});
+      }
     },
     /** Call from the first key or click: browsers only start audio after a gesture. */
     unlock() {
-      if (!enabled) return;
       const a = audio();
       if (a) prime(a);
     },

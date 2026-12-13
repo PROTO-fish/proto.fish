@@ -18,7 +18,7 @@
 // sing: the choir (chorale/); sing(state) gives what the beak and head do now, { open (0..1, the
 // beak, already at the note's level: on the real duck the lower shell of his head opens, hinged at
 // the back), reach (0..1, how high in his part), beat (0..1, a nod on the
-// beat), sway (-1..1) }, or null.
+// beat), sway (-1..1), plus optional acting cues from performance.js }, or null.
 
 import * as THREE from "three";
 import { mat, mesh, group, G, white, addFace, blinker, addRim, contactShadow, roundedBox } from "./mats.js";
@@ -64,6 +64,32 @@ const DURATION = { idle: 1000, walk: 700, slide: 600, hang: 600, hide: 600, ride
 // the primitive duck has no skating motions: the nearest of its own
 const PRIMITIVE = { skate: "slide", spin: "wiggle", windmill: "hang", teeter: "hang", belly: "fall", bow: "wave" };
 
+// Concert pose, shared by the real robot and the fallback. The jaw stays on the audio envelope;
+// only the lifted chin and cloth have inertia. Crouch is in robot metres, angles in radians.
+function concertPose(P, v, dt) {
+  const open = v?.open ?? 0, reach = v?.reach ?? 0, beat = v?.beat ?? 0, sway = v?.sway ?? 0;
+  const bow = v?.bow ?? 0, breath = v?.breath ?? 0, poise = v?.poise ?? 0;
+  const act = v?.reduced ? 0.42 : 1;
+  const lift = THREE.MathUtils.damp(P.liftedChin, act * (0.12 + 0.17 * reach) * open, 16, dt);
+  P.liftedChin = lift;
+  P.open = open;
+  P.pitch = 0.30 * bow + 0.024 * beat - 0.052 * breath - 0.045 * poise;
+  P.roll = 0.044 * sway;
+  P.turn = 0.021 * sway;
+  P.crouch = 0.0045 * beat + 0.010 * bow + 0.0025 * Math.abs(sway);
+  P.nod = -lift + 0.29 * beat + 0.24 * bow - 0.12 * breath - 0.096 * poise;
+  P.neck = -0.38 * lift + 0.046 * beat + 0.05 * bow + 0.15 * breath + 0.06 * poise;
+  P.yaw = (v?.look ?? 0) + 0.066 * sway;
+  P.hroll = -0.16 * sway + 0.13 * (v?.tilt ?? 0);
+  P.wing = 0.24 * breath + 0.16 * poise + 0.18 * bow + 0.11 * act * open;
+  // The head moves first; when it stops, the hat and scarf catch up and pass through rest.
+  const pitch = P.pitch + P.neck + P.nod, roll = P.roll + P.hroll;
+  P.clothPitch = THREE.MathUtils.damp(P.clothPitch, pitch, 8, dt);
+  P.clothRoll = THREE.MathUtils.damp(P.clothRoll, roll, 7, dt);
+  P.trailPitch = v?.reduced ? 0 : THREE.MathUtils.clamp(P.clothPitch - pitch, -0.27, 0.27);
+  P.trailRoll = v?.reduced ? 0 : THREE.MathUtils.clamp(P.clothRoll - roll, -0.14, 0.14);
+}
+
 // `opts`, for the other ducks of the finale (flock.js): { model (a model or its promise, instead of
 // loading one), paint (the primitive duck's colour), scarf (its colour), seed (of the idle brain) }.
 export function createDuck(opts = {}) {
@@ -91,6 +117,9 @@ export function createDuck(opts = {}) {
   mesh(G.sphere(12), orange, { p: [0, 0.02, 0.06], s: [0.17, 0.05, 0.14], parent: beak });
   const jaw = mesh(G.sphere(12), orange, { p: [0, -0.04, 0.04], s: [0.14, 0.04, 0.11], parent: beak });
   let voice = null;
+  const song = { open: 0, liftedChin: 0, pitch: 0, roll: 0, turn: 0, crouch: 0,
+    nod: 0, neck: 0, yaw: 0, hroll: 0, wing: 0, clothPitch: 0, clothRoll: 0, trailPitch: 0, trailRoll: 0,
+    lift: [0, 0], fwd: [0, 0], foot: [0, 0] };
   // elf hat: a soft green Christmas hat flopping to the side, a white fur band, a pompom
   const HAT_REST = { p: new THREE.Vector3(0, 0.22, -0.02), r: new THREE.Euler(-0.25, 0, 0.12) };
   const { group: hat, tip, pom } = christmasHat(crown, { color: "#2fa35a", r: 0.25, h: 0.62, bend: 0.62, p: HAT_REST.p.toArray(), rot: [HAT_REST.r.x, HAT_REST.r.y, HAT_REST.r.z] });
@@ -127,7 +156,7 @@ export function createDuck(opts = {}) {
     hop.rotation.set(0, 0, 0);
     body.rotation.set(0, 0, 0);
     body.position.y = 0.62;
-    head.rotation.set(0, 0, 0);
+    head.rotation.set(0, 0, 0, "XYZ");
     jaw.position.y = -0.04;
     wings[0].pivot.rotation.set(0, 0, 0);
     wings[1].pivot.rotation.set(0, 0, 0);
@@ -258,14 +287,18 @@ export function createDuck(opts = {}) {
         break;
       }
       case "sing": {
-        const v = voice ?? {};
-        head.rotation.x = -0.3 * (v.open ?? 0) - 0.1 * (v.reach ?? 0) + 0.25 * (v.beat ?? 0);
-        head.rotation.z = 0.1 * (v.sway ?? 0);
-        jaw.position.y = -0.04 - 0.08 * (v.open ?? 0);
+        // Body shifts over the legs, not the other way round. No hopping to mark time.
+        body.position.y -= song.crouch * REAL_SCALE * 0.65;
+        body.rotation.set(song.pitch, song.turn, song.roll);
+        head.rotation.set(song.nod + 0.35 * song.neck, song.yaw, song.hroll, "YXZ");
+        jaw.position.y -= 0.08 * song.open;
+        w(0, 0.12 + song.wing + 1.4 * song.roll, 0.26 * song.pitch);
+        w(1, 0.12 + song.wing - 1.4 * song.roll, 0.26 * song.pitch);
         break;
       }
     }
-    tail.rotation.z = 0.3 + Math.sin(t * 2.5) * 0.1;
+    tail.rotation.x = m === "sing" ? 0.2 + 0.35 * song.trailPitch : 0.2;
+    tail.rotation.z = m === "sing" ? 0.3 + song.trailRoll : 0.3 + Math.sin(t * 2.5) * 0.1;
   }
 
   function update(dt) {
@@ -275,14 +308,17 @@ export function createDuck(opts = {}) {
     shadow.visible = Math.abs(root.rotation.x) < 0.5;
     const up = real ? real.lift() : 0;
     shadow.scale.set(1.5 - up * 0.6, 1.3 - up * 0.5, 1);
+    if (mode === "sing") concertPose(song, voice, dt);
     if (real) real.pose(mode, e, clock);
     else {
       blink.update(dt);
       pose(PRIMITIVE[mode] ?? mode, e);
       light.material.emissiveIntensity = 0.8 + Math.sin(e * 4) * 0.4;
     }
-    tip.rotation.z = Math.sin(clock * 3) * 0.08;
-    pom.position.x = POM.x + Math.sin(clock * 3) * 0.015;
+    const concert = mode === "sing";
+    tip.rotation.x = concert ? 0.52 * song.trailPitch : 0;
+    tip.rotation.z = concert ? 0.62 * song.trailRoll : Math.sin(clock * 3) * 0.08;
+    pom.position.x = POM.x + (concert ? -0.08 * song.trailRoll : Math.sin(clock * 3) * 0.015);
   }
 
   function play(name) {
@@ -291,6 +327,7 @@ export function createDuck(opts = {}) {
     clearTimeout(timer);
     mode = m;
     e = 0;
+    if (m === "sing") song.liftedChin = song.clothPitch = song.clothRoll = 0;
     return new Promise((resolve) => {
       resolveCurrent = resolve;
       timer = setTimeout(() => {
@@ -310,7 +347,7 @@ export function createDuck(opts = {}) {
   (opts.model ? Promise.resolve(opts.model) : loadDuck())
     .then((model) => {
       if (!model) return;
-      real = realDuck(model, crown, scarf, holdAt, opts.seed, () => voice);
+      real = realDuck(model, crown, scarf, holdAt, opts.seed, song);
       real.setSkates(skatesOn);
       root.add(real.group);
       hop.visible = false;
@@ -346,6 +383,9 @@ export function createDuck(opts = {}) {
     get model() {
       return real?.model ?? null;
     },
+    get soles() {
+      return real?.soles;
+    },
   };
 }
 
@@ -354,7 +394,7 @@ export function createDuck(opts = {}) {
 // mirrored), so the legs are driven in "about +x" angles: hx > 0 swings the thigh back, kx > 0 the
 // shin back, and the ankle keeps the foot flat. Head: head_pitch > 0 nods down, neck_pitch > 0
 // leans back, head_yaw > 0 turns to his left (+x), head_roll > 0 tilts his head to his left.
-function realDuck(model, crown, scarfMat, holdAt, seed = 0, voiceOf = () => null) {
+function realDuck(model, crown, scarfMat, holdAt, seed = 0, song) {
   const S = REAL_SCALE;
   const J = model.joints;
   const root = new THREE.Group();
@@ -447,11 +487,14 @@ function realDuck(model, crown, scarfMat, holdAt, seed = 0, voiceOf = () => null
   const laceM = mat("#e5343a", { roughness: 0.6 });
   const soleM = mat("#3a302c", { roughness: 0.6 });
   const BLADE = 0.022;
+  const soles = [];
   const skates = ["left_ankle", "right_ankle"].map((name) => {
     const b = ownBox(J[name]);
     const c = b.getCenter(new THREE.Vector3());
     const w = b.max.x - b.min.x, h = b.max.y - b.min.y, d = b.max.z - b.min.z;
     const g = anchor(J[name], new THREE.Vector3(c.x, b.min.y, c.z), 1);
+    // The skate mount is at the sole centre even when the skate mesh is hidden.
+    soles.push({ anchor: g, width: w * S, depth: d * S, blade: BLADE * S });
     const bh = h * 0.95 + 0.008;
     mesh(roundedBox(w * 1.16, bh, d * 1.1, Math.min(w, d) * 0.22), bootM, { p: [0, bh / 2 - 0.002, 0], parent: g });
     mesh(roundedBox(w * 1.2, 0.012, d * 0.62, 0.005), cuffM, { p: [0, bh + 0.001, -d * 0.16], parent: g });
@@ -536,6 +579,7 @@ function realDuck(model, crown, scarfMat, holdAt, seed = 0, voiceOf = () => null
     hop.scale.setScalar(1);
     // the scarf tail sways at rest, and flies in the wind on the sleigh
     if (m === "ride") tail.rotation.set(1.3 + Math.sin(clock * 17) * 0.28, Math.sin(clock * 9) * 0.2, 0.35 + Math.sin(clock * 12) * 0.25);
+    else if (m === "sing") tail.rotation.set(0.5 + 0.56 * song.trailPitch, 0.38 * song.trailRoll, 0.35 + 0.80 * song.trailRoll);
     else tail.rotation.set(0.5 + Math.sin(clock * 5) * 0.15, 0, 0.35 + Math.sin(clock * 3.3) * 0.1);
     switch (m) {
       case "idle": {
@@ -702,15 +746,10 @@ function realDuck(model, crown, scarfMat, holdAt, seed = 0, voiceOf = () => null
         break;
       }
       case "sing": {
-        // the choir: chin up as the beak opens, a little higher for a high note, a nod on the beat
-        const v = voiceOf() ?? {}, open = v.open ?? 0, reach = v.reach ?? 0, beat = v.beat ?? 0, sway = v.sway ?? 0;
-        const P = { roll: 0.035 * sway, pitch: 0, turn: 0.04 * sway, toe: 0, lift: [0, 0], fwd: [0, 0], foot: [0, 0], yaw: 0 };
-        P.crouch = 0.004 * beat;
-        P.nod = -0.3 * open - 0.14 * reach + 0.26 * beat;
-        P.neck = -0.16 * open - 0.08 * reach + 0.06 * beat;
-        P.hroll = -0.12 * sway;
-        stand(P);
-        beak(open);
+        // The real robot has no wings. Its knees give with the phrase and both feet stay down,
+        // including through the bow (the separate skating bow intentionally lifts one blade).
+        stand(song);
+        beak(song.open);
         break;
       }
       case "quack": {
@@ -727,7 +766,7 @@ function realDuck(model, crown, scarfMat, holdAt, seed = 0, voiceOf = () => null
     }
   }
 
-  return { group: root, pose, height, model, setSkates, lift: () => Math.max(0, Math.min(1, hop.position.y / 0.6)) };
+  return { group: root, pose, height, model, soles, setSkates, lift: () => Math.max(0, Math.min(1, hop.position.y / 0.6)) };
 }
 
 // ---- the legs of the real Micro Duck, measured on the model at rest -------------------------------------

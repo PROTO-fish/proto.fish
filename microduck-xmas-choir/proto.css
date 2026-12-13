@@ -1,62 +1,62 @@
-/* proto.fish chrome for the choir: Archivo, black, white, sage and terracotta. The stage and the
-   ducks are the game's own; only the cards, the title and the credits change. */
-@font-face { font-family: 'Archivo'; font-style: normal; font-weight: 400 900; font-stretch: 62% 125%; font-display: swap; src: url('../fonts/archivo-latin.woff2') format('woff2'); }
-.factory { --ink: #fff; --font-fun: 'Archivo', 'Helvetica Neue', Arial, sans-serif; --font-key: 'Archivo', 'Helvetica Neue', Arial, sans-serif; font-family: var(--font-fun); }
-.f-menu { background: none; }
-.f-carols-title { background: rgba(14, 18, 36, 0.45); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 999px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25); color: #fff; font-weight: 600; font-stretch: 100%; letter-spacing: -0.01em; }
-.f-carols-title svg { --b: #6ea37c; }
-.c-mute { min-width: 44px; min-height: 44px; background: rgba(14, 18, 36, 0.45); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, 0.22); color: #fff; }
-.c-credit { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; color: #e6e6e6; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); }
-.c-credit a { color: #fff; text-underline-offset: 2px; }
-
-/* The carols: frosted-glass pills in a row along the bottom; the snowy square shows through. */
-.f-menu-inner { left: 0; top: 0; width: 100%; height: 100%; transform: none; }
-.f-carols-row {
-  display: flex; justify-content: center; align-items: center; gap: 12px;
-  top: auto; left: 0; right: 0; bottom: 36px; height: auto;
-  padding: 14px 16px; /* room for the lift and the glow: nothing is clipped */
-  overflow-x: auto; scrollbar-width: none;
+@font-face { font-family: Archivo; font-style: normal; font-weight: 400 900; font-stretch: 62% 125%; font-display: swap; src: url('../fonts/archivo-latin.woff2') format('woff2'); }
+.factory { font: 500 14px/1.2 Archivo, system-ui, sans-serif; color: #fffaf0; }
+.factory button { font: inherit; color: inherit; cursor: pointer; border: 0; padding: 0; background: none; -webkit-tap-highlight-color: transparent; }
+.factory :is(button,a):focus-visible { outline: 2px solid #ffdc93; outline-offset: 3px; }
+.c-game, .factory .c-mute, .f-carols-row {
+  background: #0c162ce0; box-shadow: inset 0 0 0 1px #ffffff26, 0 4px 18px #070d1d30;
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
 }
-.f-carols-row::-webkit-scrollbar { display: none; }
-.f-menu .f-carol {
-  flex: 0 1 auto; flex-direction: row; align-items: center; justify-content: flex-start;
-  min-width: auto; max-width: 200px; min-height: 52px; height: auto; gap: 10px;
-  padding: 8px 16px 8px 9px; border-radius: 999px;
-  background: rgba(14, 18, 36, 0.42);
-  -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
-  transform: none;
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+.c-game { display: flex; align-items: center; gap: 16px; height: 46px; padding: 0 14px; border-radius: 12px; font-size: 13px; font-weight: 650; text-decoration: none; }
+.c-game small { display: block; color: #ffda95; font-size: 11px; font-weight: 500; margin-top: 2px; }
+.c-game svg { color: #ffe4ab; }
+.c-mute { display: grid; place-items: center; border-radius: 0 12px 12px 0; }
+.c-mute svg { width: 23px; height: 23px; }
+.c-backing { border-radius: 12px 0 0 12px; }
+.factory .c-backing[aria-pressed=true] { color: #ffda95; }
+.factory .c-backing[aria-pressed=false], .factory .c-mute:not(.c-backing)[aria-pressed=true] { color: #b6bdcc; }
+.c-credit {
+  position: absolute; z-index: 4; bottom: 0; left: 0; right: 0; padding: 14px 8px max(7px, env(safe-area-inset-bottom));
+  text-align: center; font-size: clamp(11px, 1.5vmin, 14px); color: #fffaef;
+  text-shadow: 0 1px 3px #090e1f; background: linear-gradient(transparent, #071226b8);
 }
-.f-menu .f-carol .f-shop-cap, .f-carol .keycap { display: none; }
-.f-carol-ball { flex: none; width: 34px; height: 34px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3); }
-.f-carol-name { flex: 1; display: block; min-width: min-content; color: #fff; text-align: left; font-family: 'Archivo', 'Helvetica Neue', Arial, sans-serif; font-size: 13.5px; font-weight: 500; font-stretch: 100%; line-height: 1.2; letter-spacing: 0; }
-.f-carol.is-lit, .f-carol:hover, .f-carol:focus-visible {
-  transform: translateY(-3px);
-  background: rgba(40, 30, 14, 0.45);
-  border-color: rgba(255, 214, 140, 0.85);
-  box-shadow: 0 0 0 1px rgba(255, 214, 140, 0.35), 0 0 22px rgba(255, 190, 90, 0.45), 0 8px 22px rgba(0, 0, 0, 0.25);
+.c-credit a { color: #ffe2a5; text-underline-offset: 2px; }
+.f-menu { background: linear-gradient(#06102a66, transparent 22%, transparent 76%, #0c0c2444); }
+.f-carols-title {
+  position: absolute; left: 50%; transform: translateX(-50%); top: 2.4vmin; white-space: nowrap;
+  color: #fff1cd; font: bold italic clamp(28px, 6vmin, 66px)/1.1 Georgia, serif;
+  text-shadow: 0 2px 0 #64301d, 0 3px 10px #0e1028;
 }
-.f-carol.is-lit .f-carol-ball { animation: none; }
-.f-carol:active { transform: translateY(-1px) scale(0.98); }
-.f-carol:focus-visible { outline: 2px solid #c96a45; outline-offset: 3px; }
-/* a narrow screen: the row scrolls sideways */
-@media (max-width: 699px) {
-  .f-carols-row { justify-content: flex-start; scroll-snap-type: x mandatory; bottom: 40px; }
-  .f-menu .f-carol { flex: none; width: 150px; scroll-snap-align: start; }
+.f-carols-title::before, .f-carols-title::after { content: '✦'; font: normal .52em Georgia, serif; color: #ffcf69; margin: 0 .65em; vertical-align: middle; }
+.factory .f-carols-row {
+  bottom: max(34px, 5vh); width: min(96vw, 1150px); margin: auto; padding: 6px; box-sizing: border-box; border-radius: 17px;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px;
 }
-@media (max-aspect-ratio: 4/3) {
-  .f-carols-title { top: 64px; font-size: 22px; padding: 6px 16px 6px 8px; }
-  .f-carols-title svg { width: 32px; height: 32px; }
+.f-carol { position: relative; display: flex; align-items: center; gap: clamp(6px, .85vw, 13px); min-height: 48px; border-radius: 11px; transition: background .16s ease; }
+.factory .f-carol { padding: 5px clamp(6px, 1vw, 16px); }
+.f-carol + .f-carol::before { content: ''; position: absolute; left: -2px; top: 20%; height: 60%; width: 1px; background: #ffffff29; }
+.f-carol-ball { flex: none; display: grid; place-items: center; width: clamp(26px, 2.5vw, 36px); aspect-ratio: 1; background: var(--b); border-radius: 50%; }
+.f-carol-ball svg { width: 76%; height: 76%; }
+.f-carol-name { min-width: 0; font-size: clamp(12px, 1.18vw, 16px); font-weight: 600; text-align: left; text-wrap: balance; overflow-wrap: anywhere; }
+.factory .f-carol.is-lit, .factory button:focus-visible { background: #ffffff24; }
+@media (hover: hover) {
+  .factory .f-carol:hover { background: #ffffff26; }
+  .c-game:hover, .factory .c-mute:hover { background: #263552; }
 }
-/* a wide screen: every title on one line */
-@media (min-width: 1100px) { .f-menu .f-carol { max-width: none; min-height: 58px; padding: 9px 20px 9px 10px; gap: 12px; } .f-carol-ball { width: 40px; height: 40px; } .f-carol-name { white-space: nowrap; font-size: 16px; } .f-carols-row { gap: 16px; bottom: 44px; } }
-/* a middle-sized screen: a smaller bauble, balanced two-line titles */
-@media (min-width: 700px) and (max-width: 1099px) {
-  .f-menu .f-carol { gap: 8px; padding: 7px 14px 7px 8px; }
-  .f-carol-ball { width: 30px; height: 30px; }
-  .f-carol-name { font-size: 13px; text-wrap: balance; }
-  .f-carols-row { gap: 10px; }
+.factory .f-carol:active { background: #ffffff38; }
+@media (max-width: 760px) and (orientation: portrait) {
+  .f-carols-title { top: 82px; font-size: clamp(28px, 8vw, 42px); }
+  .factory .f-carols-row { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 94vw; bottom: max(47px, calc(36px + env(safe-area-inset-bottom))); }
+  .factory .f-carol { min-height: 44px; padding: 5px 8px; }
+  .f-carol + .f-carol::before { display: none; }
+  .f-carol:last-child { grid-column: 1 / -1; justify-content: center; }
+  .f-carol-name { font-size: clamp(12px, 3.25vw, 15px); }
 }
-@media (max-width: 699px) { .f-carols-row { scroll-padding-inline: 16px; } .f-carol-name { text-wrap: balance; } }
+@media (max-height: 510px) and (orientation: landscape) {
+  .factory .f-carols-row { bottom: 23px; padding: 3px; }
+  .factory .f-carol { min-height: 42px; padding: 3px 5px; }
+  .f-carol-ball { width: 22px; }
+  .f-carol-name { font-size: 11px; }
+  .c-credit { padding-bottom: 3px; font-size: 10px; }
+}
+@media (max-width: 620px) and (orientation: landscape) { .f-carol-ball { display: none; } .f-carols-title { font-size: 21px; top: 22px; } }
+@media (prefers-reduced-motion: reduce) { .f-carol { transition: none; } }
