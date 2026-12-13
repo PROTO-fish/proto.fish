@@ -6,13 +6,12 @@
 // createConcertLook({ THREE, scene, renderer, camera, stage, key, ducks }), once the ducks are
 // made, returns frame({ time, dt, cue, look }): call it each frame after the camera is back on its
 // base position and looking at `look`. `cue` is null when nobody sings, else { seconds, beat, beatS,
-// tutti, end, piece } (seconds since the first note, beats likewise, negative in the count-in).
+// tutti, end, piece } (seconds and beats relative to the first note).
 // Mobile: one extra directional light, one draw call for every halo and bokeh, one for the sky, one
 // full-screen vignette; the environment map is made once, small.
 
 import { RIM } from "./factory/mats.js";
 
-const COUNT_IN = 4;
 const smooth = (a, b, v) => {
   const k = Math.min(1, Math.max(0, (v - a) / (b - a)));
   return k * k * (3 - 2 * k);
@@ -276,6 +275,36 @@ export function createConcertLook({ THREE, scene, renderer, camera, stage, key, 
   // ---- each frame -------------------------------------------------------------------------------
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   const s = { w: 0, solo: 0, tutti: 0, pulse: 0 };
+  // Crossfade the marks instead of sweeping a beam across the listening ducks.
+  const marks = new Map();
+  const disc = new THREE.PlaneGeometry(1, 1);
+  function lightSoloists(ids, dt) {
+    for (const f of ducks) {
+      const active = ids?.includes(f.id);
+      let mark = marks.get(f.id);
+      if (!mark && active) {
+        mark = new THREE.Mesh(disc, new THREE.ShaderMaterial({
+          transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+          uniforms: { strength: { value: 0 } },
+          vertexShader: `varying vec2 p; void main(){p=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+          fragmentShader: `varying vec2 p; uniform float strength; void main(){
+            gl_FragColor=vec4(1.,.73,.34,strength*(1.-smoothstep(.18,1.,length(p))));}`,
+        }));
+        mark.rotation.x = -Math.PI / 2;
+        mark.scale.set(1.3 + f.size, 1.5, 1);
+        scene.add(mark);
+        marks.set(f.id, mark);
+      }
+      if (!mark || (!active && !mark.visible)) continue;
+      const u = mark.material.uniforms.strength;
+      const strength = f.id === "micro" ? 0.38 : 0.18;
+      u.value += ((active ? strength : 0) - u.value) * slew(0.25, dt);
+      mark.visible = u.value > 0.001;
+      mark.position.copy(f.g.position);
+      mark.position.y += 0.007;
+      mark.position.z -= 0.46 * f.size;
+    }
+  }
   const dir = new THREE.Vector3(), side = new THREE.Vector3(), target = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
   return function frame({ time, dt, cue, look }) {
     dt = Math.min(0.1, Math.max(0, dt || 0));
@@ -283,13 +312,14 @@ export function createConcertLook({ THREE, scene, renderer, camera, stage, key, 
     // the ducks stand on the riser
     for (const f of ducks) f.g.position.y = stage.floorAt(f.g.position.x, f.g.position.z);
     groundFeet();
+    lightSoloists(cue?.featured, dt);
 
-    // how much of the concert we are in: in with the count-in, out by the end
+    // Ease in on the first note and out by the end.
     let w = 0, solo = 0, tutti = 0, bar = 0, sway = 0, sec = 0, beatS = 0.5;
     if (cue) {
       sec = cue.seconds;
       beatS = cue.beatS || 0.5;
-      w = smooth(-(COUNT_IN + 1) * beatS, 1.5, sec) * (1 - smooth(cue.end - 3, cue.end + 0.2, sec));
+      w = smooth(0, 1.5, sec) * (1 - smooth(cue.end - 3, cue.end + 0.2, sec));
       solo = cue.tutti > 0 ? 1 - smooth(cue.tutti - 1.2, cue.tutti + 1.8, sec) : 0;
       tutti = cue.tutti > 0 ? smooth(cue.tutti - 0.4, cue.tutti + 1.2, sec) : 1;
       const b = cue.beat;

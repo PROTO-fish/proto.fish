@@ -81,11 +81,13 @@ export function createChoirPlayer() {
       return enabled;
     },
     /**
-     * Starts the piece `leadS` seconds from now. `samples` and optional `backing` are mono
-     * Float32Arrays of the same length at `sampleRate`. Pass null voices for a clock only.
-     * Returns { time() (seconds since the first beat, negative during the count-in), stop() }.
+     * Starts the piece `leadS` seconds from now. Voices are mono or a [left, right] pair;
+     * `backing` is a mono Float32Array of the same length. Pass null voices for a clock only.
+     * Returns { time() (seconds since the first beat, negative before playback), stop() }.
      */
-    start(samples, sampleRate, leadS, backing = null) {
+    start(voices, sampleRate, leadS, backing = null) {
+      const channels = Array.isArray(voices) ? voices : [voices];
+      const samples = channels[0];
       const page = performance.now() / 1000 + leadS; // the page's clock until the audio runs
       const a = samples?.length ? audio() : null;
       let src = null, band = null, g = null, t0 = null, startAt = null, stopped = false, expiry = null;
@@ -100,20 +102,20 @@ export function createChoirPlayer() {
         const lengthS = samples.length / sampleRate;
         if (performance.now() / 1000 - page >= lengthS) return;
         const source = (data) => {
-          const buf = a.createBuffer(1, data.length, sampleRate);
-          buf.copyToChannel(data, 0);
+          const buf = a.createBuffer(data.length, samples.length, sampleRate);
+          data.forEach((ch, i) => buf.copyToChannel(ch, i));
           const node = a.createBufferSource();
           node.buffer = buf;
           return node;
         };
-        const voices = source(samples);
-        const instruments = backing?.length === samples.length ? source(backing) : null;
+        const vocalSource = source(channels);
+        const instruments = backing?.length === samples.length ? source([backing]) : null;
         // Read both clocks after copying the buffers, and give both sources the same start/seek.
         const late = performance.now() / 1000 - page, now = a.currentTime;
         const origin = now - late, when = Math.max(now + START_GUARD_S, origin);
         const offset = when - origin;
         if (offset >= lengthS) return;
-        src = voices;
+        src = vocalSource;
         band = instruments;
         t0 = origin;
         startAt = when;

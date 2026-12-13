@@ -56,7 +56,8 @@ function inhale(notes, beat, beatS) {
 
 /** Update one reusable voice state. `notes` are that duck's sorted line in beats; `tutti`
  * and `end` are in seconds. `open` and `reach` are supplied by the voice cursor and left intact. */
-export function conduct(state, { id = "", index = 0, part, soloist, x = 0, seconds, beat, beatS, tutti, end, piece, notes, reduced }) {
+export function conduct(state, { id = "", index = 0, part, soloist, x = 0, seconds, beat, beatS, tutti, end, piece, notes, reduced, featured, focusX = 0, dt }) {
+  if (featured) soloist = featured.includes(id);
   const individual = variation(id, index);
   const [commit, delay, tilt] = CHARACTER[id] ?? [0.92 + 0.22 * individual, 0.06 * individual, 0.46 * individual];
   const [swing, accent, phase] = SECTION[part] ?? SECTION.alto;
@@ -65,7 +66,6 @@ export function conduct(state, { id = "", index = 0, part, soloist, x = 0, secon
   const entry = solo && !soloist ? tutti : 0;
   const playing = ease(entry - 0.15, entry + 0.45, seconds);
   const closing = 1 - ease(end - 0.16, end + 0.2, seconds);
-  const count = ease(-4.5, -3.85, beat) * (1 - ease(-0.75, 0, beat));
   const listening = solo && !soloist
     ? ease(-0.45 + delay, 0.33 + delay, seconds) * (1 - ease(tutti - 0.64, tutti - 0.08, seconds))
     : 0;
@@ -76,16 +76,17 @@ export function conduct(state, { id = "", index = 0, part, soloist, x = 0, secon
   const downbeat = shape(-0.17, 0.07, 0.14, 0.52, cycle(time, meter));
   const rhythm = part === "bass" ? 0.26 * nod(time) + 0.74 * downbeat : 0.8 * nod(time) + 0.2 * downbeat;
   const phrase = (1 - 0.25 * lead) * swing * Math.sin(TAU * ((beat - phase - delay) / meter));
-  const alive = ease(-4.6, -3.9, beat) * closing;
+  const alive = ease(-0.4, 0, seconds) * closing;
   const after = seconds - end;
   const late = id === "clumsy" && !soloist;
   const bowT = after - (late ? 0.27 : 0) - 0.03 * individual;
   const bow = shape(0.20, 0.49, 0.69, 1.17, bowT);
 
-  state.beat = clamp(motion * commit * (0.66 * count * nod(time) + playing * closing * accent * flowing * rhythm), 0, 1);
+  state.beat = seconds < 0 ? 0 : clamp(motion * commit * playing * closing * accent * flowing * rhythm, 0, 1);
   state.sway = clamp(motion * commit * (playing * closing * phrase + 0.09 * alive * Math.sin(seconds * 1.6 + individual * 4)), -1, 1);
-  state.look = motion * (-0.68 * Math.tanh(x / 2.2) * listening
+  const look = motion * (0.68 * Math.tanh((focusX - x) / 2.2) * listening
     + (late ? -0.28 * Math.tanh(x / 2.2) * shape(0.16, 0.28, 0.39, 0.52, after) : 0));
+  state.look = featured ? look + ((state.look ?? 0) - look) * Math.exp(-12 * dt) : look;
   state.tilt = motion * tilt * alive;
   state.breath = motion * commit * closing * inhale(notes, beat, beatS);
   state.poise = motion * (0.34 * lead * playing * closing + 0.8 * shape(0.02, 0.14, 0.2, 0.36, bowT)

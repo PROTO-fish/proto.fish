@@ -278,28 +278,46 @@ export function reverb(buf, wet, sr) {
 export const duration = (score) => (score.beats * 60) / score.bpm;
 
 /**
- * The whole ensemble into one mono buffer, as a generator (yields between pieces of work).
+ * The ensemble into a mono buffer or, with a staged intro, [left, right].
  * `singers`: from singer(); options: { sr = 24000, room = 0.25, peakDb = -3, tailS = 2.5 }.
  */
-export function* renderSteps(score, singers, { sr = 24000, room = 0.25, peakDb = -3, tailS = 2.5 } = {}) {
+export function* renderSteps(score, singers, { sr = 24000, room = 0.25, peakDb = -3, tailS = 2.5, introS = 0 } = {}) {
   const total = Math.ceil((duration(score) + tailS) * sr);
   const mix = new Float32Array(total);
+  const intro = Math.min(total, Math.round(introS * sr));
+  // Mid/side: keep the full choir centred and the mono fold-down intact.
+  const side = new Float32Array(intro);
   for (const s of singers) {
     const voice = yield* sing(score, s, sr, total);
-    for (let i = 0; i < total; i++) mix[i] += voice[i];
+    for (let i = 0; i < intro; i++) {
+      const fade = Math.min(1, (intro - i) / (0.08 * sr));
+      const v = voice[i] * (1 + ((s.soloGain ?? 1) - 1) * fade);
+      mix[i] += v;
+      side[i] += v * (s.pan ?? 0) * fade;
+    }
+    for (let i = intro; i < total; i++) mix[i] += voice[i];
     yield;
   }
   const g = 1 / Math.sqrt(Math.max(1, singers.length));
   for (let i = 0; i < total; i++) mix[i] *= g;
   if (room > 0) reverb(mix, room, sr);
   yield;
+  const channels = [mix];
+  if (intro) {
+    const right = mix.slice();
+    for (let i = 0; i < intro; i++) {
+      mix[i] -= side[i] * g;
+      right[i] += side[i] * g;
+    }
+    channels.push(right);
+  }
   let peak = 0;
-  for (let i = 0; i < total; i++) peak = Math.max(peak, Math.abs(mix[i]));
+  for (const ch of channels) for (let i = 0; i < total; i++) peak = Math.max(peak, Math.abs(ch[i]));
   if (peak > 0) {
     const k = 10 ** (peakDb / 20) / peak;
-    for (let i = 0; i < total; i++) mix[i] *= k;
+    for (const ch of channels) for (let i = 0; i < total; i++) ch[i] *= k;
   }
-  return mix;
+  return intro ? channels : mix;
 }
 /** The same, at once. */
 export function render(score, singers, opts) {
